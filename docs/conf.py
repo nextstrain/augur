@@ -153,6 +153,9 @@ nitpick_ignore = [
      ("py:class", "numpy.int8"),
      ("py:class", "numpy.int32"),
      ("py:class", "numpy.bool_"),
+
+     # ruamel.yaml does not publish an intersphinx inventory.
+     ("py:class", "ruamel.yaml.main.YAML"),
 ]
 
 # -- Cross-project references ------------------------------------------------
@@ -161,6 +164,7 @@ intersphinx_mapping = {
     'Bio': ('https://biopython.org/docs/latest/', None),
     'docs.nextstrain.org': ('https://docs.nextstrain.org/en/latest/', None),
     'cli': ('https://docs.nextstrain.org/projects/cli/en/stable', None),
+    'configargparse': ('https://bw2.github.io/ConfigArgParse/', None),
     # Use Python 3.13 to prevent typing.Union warnings
     # <https://github.com/nextstrain/augur/issues/1903>
     'python': ('https://docs.python.org/3.13', None),
