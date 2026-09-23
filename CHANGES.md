@@ -5,6 +5,7 @@
 ### Major Changes
 
 * Update dependencies to follow [Scientific Python's SPEC 0 policy](https://scientific-python.org/specs/spec-0000/) which includes setting the minimum Python version to 3.13 and setting minimum versions for other packages in the Scientific Python ecosystem accordingly. [#2093][] @huddlej, @victorlin
+* subsample: Removed the `--search-paths` option. Search paths should be configured through the `AUGUR_SEARCH_PATHS` environment variable. [#2053][] @victorlin
 
 ### Features
 
@@ -18,6 +19,7 @@
 
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
+[#2053]: https://github.com/nextstrain/augur/pull/2053
 [#2070]: https://github.com/nextstrain/augur/pull/2070
 [#2093]: https://github.com/nextstrain/augur/pull/2093
 
