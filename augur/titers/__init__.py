@@ -5,10 +5,11 @@ Annotate a tree with actual and inferred titer measurements.
 import sys
 from Bio import Phylo
 
-from .reconstruct_sequences import load_alignments
+from augur.reconstruct_sequences import load_alignments
+from augur.utils import write_augur_json
+from augur.argparse_ import add_default_command, add_subparser, ExtendOverwriteDefault
+
 from .titer_model import InsufficientDataException
-from .utils import write_augur_json
-from .argparse_ import add_default_command, add_subparser, ExtendOverwriteDefault
 
 
 def register_parser(parent_subparsers):
