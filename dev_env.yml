@@ -23,6 +23,7 @@ dependencies:
   - vcftools
   - seqkit
   - conda-forge::sqlite >=3.39,<4
+  - pandas=2
 
   # Tools used in tests
   - conda-forge::jq
