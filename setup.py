@@ -100,6 +100,13 @@ setuptools.setup(
             "types-setuptools",
             "wheel >=0.32.3",
             "ipdb >=0.10.1"
+        ],
+        'titers': [
+            "jax >=0.12, ==0.12.*",
+            "jaxlib >=0.12, ==0.12.*",
+            "numpyro >=0.22.0, ==0.22.*",
+            "orjson >=3.13, ==3.*",
+            "pyarrow >=26.0.1, ==26.*",
         ]
     },
     classifiers = [
