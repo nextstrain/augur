@@ -2,6 +2,10 @@
 Build a tree using a variety of methods.
 
 IQ-TREE specific: Strain names with spaces are modified to remove all characters after (and including) the first space.
+
+With a lineage guide tree, the tree is built along the hierarchy of a lineage
+nomenclature: a subtree is built for each lineage and the subtrees are grafted onto
+each other at the founder sequences of the lineages.
 """
 
 import os
@@ -26,6 +30,7 @@ from ..io.nextclade_dataset import add_nextclade_dataset_argument, apply_nextcla
 from ..io.sequences import read_sequences, is_vcf as is_filename_vcf
 from ..io.shell_command_runner import run_shell_command
 from ..utils import nthreads_value, load_mask_sites, read_tree
+from . import lineage_guided
 
 DEFAULT_ARGS = {
     "fasttree": "-nt -nosupport",
@@ -117,7 +122,7 @@ def find_executable(names, default = None):
     return exe
 
 
-def build_raxml(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args=None):
+def build_raxml(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args=None, quiet=False):
     '''
     build tree using RAxML
     '''
@@ -149,9 +154,10 @@ def build_raxml(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args
 
     call = [raxml,"-T",str(nthreads), "-n %s -s"%(random_string), shquote(aln_file), tree_builder_args, "> RAxML_log.%s"%(random_string)]
     cmd = " ".join(call)
-    print("Building a tree via:\n\t" + cmd +
-          "\n\tStamatakis, A: RAxML Version 8: A tool for Phylogenetic Analysis and Post-Analysis of Large Phylogenies."
-          "\n\tIn Bioinformatics, 2014\n")
+    if not quiet:
+        print("Building a tree via:\n\t" + cmd +
+              "\n\tStamatakis, A: RAxML Version 8: A tool for Phylogenetic Analysis and Post-Analysis of Large Phylogenies."
+              "\n\tIn Bioinformatics, 2014\n")
     try:
         run_shell_command(cmd, raise_errors = True)
 
@@ -185,7 +191,7 @@ def build_raxml(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args
     return T
 
 
-def build_fasttree(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args=None):
+def build_fasttree(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_args=None, quiet=False):
     '''
     build tree using fasttree
     '''
@@ -216,9 +222,10 @@ def build_fasttree(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_a
 
     call = [fasttree, tree_builder_args, shquote(aln_file), "1>", shquote(out_file), "2>", shquote(log_file)]
     cmd = " ".join(call)
-    print("Building a tree via:\n\t" + cmd +
-          "\n\tPrice et al: FastTree 2 - Approximately Maximum-Likelihood Trees for Large Alignments." +
-          "\n\tPLoS ONE 5(3): e9490. https://doi.org/10.1371/journal.pone.0009490\n")
+    if not quiet:
+        print("Building a tree via:\n\t" + cmd +
+              "\n\tPrice et al: FastTree 2 - Approximately Maximum-Likelihood Trees for Large Alignments." +
+              "\n\tPLoS ONE 5(3): e9490. https://doi.org/10.1371/journal.pone.0009490\n")
     try:
         run_shell_command(cmd, raise_errors = True, extra_env = extra_env)
         T = Phylo.read(out_file, 'newick')
@@ -232,7 +239,7 @@ def build_fasttree(aln_file, out_file, clean_up=True, nthreads=1, tree_builder_a
     return T
 
 
-def build_iqtree(aln_file, out_file, substitution_model="GTR", clean_up=True, nthreads=1, tree_builder_args=None):
+def build_iqtree(aln_file, out_file, substitution_model="GTR", clean_up=True, nthreads=1, tree_builder_args=None, quiet=False):
     '''
     build tree using IQ-Tree
     arguments:
@@ -320,10 +327,11 @@ def build_iqtree(aln_file, out_file, substitution_model="GTR", clean_up=True, nt
 
     cmd = " ".join(call)
 
-    print("Building a tree via:\n\t" + cmd +
-          "\n\tPlease use the corresponding citations according to" +
-          "\n\thttps://iqtree.github.io/doc/Home#how-to-cite-iq-tree")
-    if substitution_model.lower() == "auto":
+    if not quiet:
+        print("Building a tree via:\n\t" + cmd +
+              "\n\tPlease use the corresponding citations according to" +
+              "\n\thttps://iqtree.github.io/doc/Home#how-to-cite-iq-tree")
+    if not quiet and substitution_model.lower() == "auto":
         print(f"Conducting a model test... see '{shquote(log_file)}' for the result. You can specify this with --substitution-model in future runs.")
 
     try:
@@ -498,15 +506,20 @@ def register_parser(parent_subparsers):
             the FASTA and other input files.
             """))
     parser.add_argument('--override-default-args', action="store_true", help="override default tree builder arguments with the values provided by the user in ``--tree-builder-args`` instead of augmenting the existing defaults.")
+    lineage_guided.register_arguments(parser)
 
     parser.epilog = cleandoc("""
         For example, to build a tree with IQ-TREE, use the following format:
         augur tree --method iqtree --alignment <alignment> --substitution-model <model> --output <tree> --tree-builder-args="<extra arguments>"
+
+        To build a lineage-guided tree from lineage calls in the metadata, use the following format:
+        augur tree --alignment <alignment> --lineage-guide-tree <guide tree> --metadata <metadata> --lineage-column <column> --output <tree>
         """)
     return parser
 
 def run(args):
     apply_nextclade_dataset(args, reference="vcf_reference" if is_filename_vcf(args.alignment) else None)
+    lineage_guided.check_arguments(args)
 
     # check alignment type, set flags, read in if VCF
     is_vcf = False
@@ -518,6 +531,8 @@ def run(args):
         if not args.vcf_reference:
             print("ERROR: a reference Fasta is required with VCF-format alignments")
             return 1
+        if args.lineage_guide_tree:
+            raise AugurError("--lineage-guide-tree does not support VCF-format alignments.")
         compress_seq = read_vcf(args.alignment, args.vcf_reference)
         sequences = compress_seq['sequences']
         ref = compress_seq['reference']
@@ -556,7 +571,20 @@ def run(args):
         tree_builder_args = f"{DEFAULT_ARGS[args.method]} {args.tree_builder_args}"
 
     try:
-        if args.method=='raxml':
+        if args.lineage_guide_tree:
+            # each subtree is built with a single thread, and --nthreads subtrees at a time
+            def builder(aln_file, out_file):
+                if args.method == 'raxml':
+                    return build_raxml(aln_file, out_file, nthreads=1, tree_builder_args=tree_builder_args, quiet=True)
+                elif args.method == 'iqtree':
+                    return build_iqtree(aln_file, out_file, args.substitution_model, nthreads=1, tree_builder_args=tree_builder_args, quiet=True)[0]
+                elif args.method == 'fasttree':
+                    return build_fasttree(aln_file, out_file, nthreads=1, tree_builder_args=tree_builder_args, quiet=True)
+            description = (f"{args.method}"
+                           + (f" ({args.substitution_model})" if args.method == 'iqtree' else "")
+                           + f" and the arguments: {tree_builder_args}")
+            T = lineage_guided.run(args, fasta, builder, description, args.nthreads)
+        elif args.method=='raxml':
             T = build_raxml(fasta, tree_fname, nthreads=args.nthreads, tree_builder_args=tree_builder_args)
         elif args.method=='iqtree':
             (T, input_sequence_names) = build_iqtree(fasta, tree_fname, args.substitution_model, nthreads=args.nthreads, tree_builder_args=tree_builder_args)
