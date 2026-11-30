@@ -1,5 +1,5 @@
-augur.tree module
-=================
+augur.tree package
+==================
 
 .. automodule:: augur.tree
    :members:

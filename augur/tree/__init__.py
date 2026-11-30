@@ -20,12 +20,12 @@ from treetime.vcf_utils import read_vcf
 from pathlib import Path
 from textwrap import dedent
 
-from .errors import AugurError
-from .io.file import create_parent_directories, open_file
-from .io.nextclade_dataset import add_nextclade_dataset_argument, apply_nextclade_dataset
-from .io.sequences import read_sequences, is_vcf as is_filename_vcf
-from .io.shell_command_runner import run_shell_command
-from .utils import nthreads_value, load_mask_sites, read_tree
+from ..errors import AugurError
+from ..io.file import create_parent_directories, open_file
+from ..io.nextclade_dataset import add_nextclade_dataset_argument, apply_nextclade_dataset
+from ..io.sequences import read_sequences, is_vcf as is_filename_vcf
+from ..io.shell_command_runner import run_shell_command
+from ..utils import nthreads_value, load_mask_sites, read_tree
 
 DEFAULT_ARGS = {
     "fasttree": "-nt -nosupport",
