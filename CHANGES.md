@@ -5,6 +5,7 @@
 ### Features
 
 * curate: Report the file and line when a metadata field is too large, and explain how to increase the limit with `AUGUR_FIELD_SIZE_LIMIT`. [#2070][] @bencoopertx
+* tree: Added lineage-guided tree building, turned on by `--lineage-guide-tree`. For pathogens with a hierarchical lineage nomenclature, a subtree is built with the chosen `--method` for each lineage of the guide tree from the sequences called for it (`--metadata`, `--lineage-column`) and the founder sequences of the lineage and its child lineages, and the subtrees are grafted onto each other at the founders. This gives more stable trees than a single global tree, especially with little historical context. `--nthreads` sets how many subtrees are built at the same time. @rneher
 
 ### Bug fixes
 
