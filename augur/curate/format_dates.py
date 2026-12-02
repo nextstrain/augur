@@ -6,7 +6,7 @@ the incomplete dates are masked with 'XX'. For example, providing
 ``%Y`` will allow year only dates to be formatted as ``2023-XX-XX``.
 """
 import re
-from datetime import datetime
+from datetime import date, datetime
 from functools import cache
 from textwrap import dedent
 from typing import Optional
@@ -309,6 +309,10 @@ def run(args, records):
 
             if date_string is None:
                 raise AugurError(f"Expected date field {field!r} not found in record {record_id!r}.")
+
+            # Spreadsheet cells can contain native dates instead of strings.
+            if isinstance(date_string, date):
+                date_string = date_string.isoformat()
 
             formatted_date_string = format_date(date_string, expected_date_formats)
             if formatted_date_string is None:
