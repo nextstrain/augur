@@ -174,7 +174,7 @@ def read_in_features(drm_file):
 
         mutPositions[gene].append(pos)
         MUTs[gene][pos][m.ALT] = {'feature':m.FEATURE.split()}
-        if hasattr(m, "DISPLAY_NAME") and not m.isnull().DISPLAY_NAME:
+        if hasattr(m, "DISPLAY_NAME") and m.DISPLAY_NAME:
             MUTs[gene][pos][m.ALT]['display_name'] = m.DISPLAY_NAME
 
     for gene in mutPositions:

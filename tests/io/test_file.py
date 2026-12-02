@@ -118,3 +118,19 @@ class TestFile:
         with pytest.raises(TypeError, match="Type <class 'int'> is not supported."):
             with augur.io.file.open_file(path_or_buffer, 'r') as f:
                 f.read()
+
+
+class TestPandasReadCsvOptions:
+    def test_na_values_are_not_converted_to_nan(self, tmpdir):
+        """Strings pandas treats as missing by default (e.g. 'NA', 'null') and empty values stay literal strings."""
+        import pandas as pd
+
+        path = str(tmpdir / 'test.tsv')
+        with open(path, 'w') as f_write:
+            f_write.write('id\tcode\tnote\n1\tNA\tnull\n2\tZA\t\n3\tNaN\tN/A\n')
+
+        df = pd.read_csv(path, sep='\t', dtype='string', **augur.io.file.PANDAS_READ_CSV_OPTIONS)
+
+        assert df['code'].tolist() == ['NA', 'ZA', 'NaN']
+        assert df['note'].tolist() == ['null', '', 'N/A']
+        assert not df.isna().any().any()

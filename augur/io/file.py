@@ -10,6 +10,11 @@ ENCODING = "utf-8"
 
 PANDAS_READ_CSV_OPTIONS = {
     'encoding': ENCODING,
+
+    # Do not convert strings such as "NA", "null" or empty values to NaN.
+    # Values are kept as literal strings (e.g. "NA" can be Namibia or influenza
+    # neuraminidase).
+    'na_filter': False,
 }
 
 

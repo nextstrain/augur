@@ -154,3 +154,23 @@ Measurements export for a single collection using a collection config and comman
 
   $ python3 "$TESTDIR/../../scripts/diff_jsons.py" "$TESTDIR/measurements_export/single_collection_with_multiple_thresholds.json" "single_collection_with_multiple_thresholds.json"
   {}
+
+Strings that pandas treats as missing by default (e.g. "NA", "null", empty) in non-value columns are kept as literal strings instead of being exported as NaN.
+
+  $ ${AUGUR} measurements export \
+  >   --collection "$TESTDIR/measurements_export/collection_with_na_values.tsv" \
+  >   --grouping-column field_1 \
+  >   --output-json "na_values_measurements.json" &>/dev/null
+
+  $ python3 -c "import json; print([m['field_2'] for m in json.load(open('na_values_measurements.json'))['collections'][0]['measurements']])"
+  ['NA', '', 'null']
+
+Strings that cannot be parsed as numbers, including "NA", are rejected in the value column.
+
+  $ printf 'strain\tvalue\tfield_1\nstrain_1\t1.0\tvalue_1\nstrain_2\tNA\tvalue_2\n' > na_value_collection.tsv
+  $ ${AUGUR} measurements export \
+  >   --collection na_value_collection.tsv \
+  >   --grouping-column field_1 \
+  >   --output-json "na_value_measurements.json"
+  ERROR: Found a non-numeric measurement value: ValueError('Unable to parse string "NA" at position 1')
+  [1]

@@ -66,7 +66,6 @@ def read_in_clade_definitions(clade_file):
         clade_file,
         sep='\t' if clade_file.endswith('.tsv') else ',',
         comment='#',
-        na_filter=False,
         **PANDAS_READ_CSV_OPTIONS,
     )
 

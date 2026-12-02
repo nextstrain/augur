@@ -4,6 +4,7 @@ import pandas as pd
 
 from textwrap import dedent
 from augur.errors import AugurError
+from augur.io.file import PANDAS_READ_CSV_OPTIONS
 
 
 WEIGHTS_COLUMN = 'weight'
@@ -16,7 +17,13 @@ class InvalidWeightsFile(AugurError):
 
 
 def read_weights_file(weights_file):
-    weights = pd.read_csv(weights_file, delimiter='\t', comment='#', dtype="string")
+    weights = pd.read_csv(
+        weights_file,
+        delimiter='\t',
+        comment='#',
+        dtype="string",
+        **PANDAS_READ_CSV_OPTIONS,
+    )
 
     if non_numeric_weight_lines := [index + 2 for index in weights[~weights[WEIGHTS_COLUMN].str.lstrip("-").str.isnumeric()].index.tolist()]:
         raise InvalidWeightsFile(weights_file, dedent(f"""\

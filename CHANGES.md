@@ -10,10 +10,13 @@
 
 * curate rename: Filter missing and colliding `--field-map` entries without mutating the list by stale index so subsequent valid renames are not dropped or stopped by `IndexError`. [#1757][] @chenyangsu
 * curate transform-strain-name: Treat a null strain value as missing so backup fields can be used instead of raising a `TypeError`. A missing strain no longer raises a `KeyError` when `--strain-regex` matches an empty string. [#1906][] @Noxy-HNR
+* filter: Literal `NA` (and other strings pandas treats as missing, such as `null`) are no longer converted to missing values when reading `--group-by-weights` files, so a group value like `NA` is kept as written. [#2076][] @rpinho
+* Shared pandas read options (`PANDAS_READ_CSV_OPTIONS`) now include `na_filter=False`, so values such as `NA`, `null` and empty strings are kept as literal strings instead of missing values when reading the sequence index (`augur filter`), measurements collections (`augur measurements export`) and sequence-traits feature files (`augur sequence-traits`). In `augur sequence-traits`, a blank `DISPLAY_NAME` is still treated as absent. [#2076][] @rpinho
 
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
 [#2070]: https://github.com/nextstrain/augur/pull/2070
+[#2076]: https://github.com/nextstrain/augur/pull/2076
 
 ## 34.3.0 (26 October 2026)
 
