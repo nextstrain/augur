@@ -22,10 +22,27 @@ Rule matching is case-insensitive by default, so raw values with mismatched casi
   >       --geolocation-rules rules.tsv
   {"region": "North America", "country": "USA", "division": "California", "location": "Los Angeles"}
 
-Using the `--case-sensitive` flag will make rule matching case-sensitive.
+With default rules disabled, only the custom rule can change the division.
 
   $ echo '{"region": "North America", "country": "USA", "division": "Ca", "location": "Los Angeles"}' \
   >   |  ${AUGUR} curate apply-geolocation-rules \
   >       --geolocation-rules rules.tsv \
-  >       --case-sensitive
+  >       --no-default-rules --case-sensitive
   {"region": "North America", "country": "USA", "division": "Ca", "location": "Los Angeles"}
+
+An exact mixed-case match still applies when case-sensitive matching is enabled.
+
+  $ echo '{"region": "North America", "country": "USA", "division": "CA", "location": "Los Angeles"}' \
+  >   | ${AUGUR} curate apply-geolocation-rules \
+  >       --no-default-rules --geolocation-rules rules.tsv --case-sensitive
+  {"region": "North America", "country": "USA", "division": "California", "location": "Los Angeles"}
+
+A lowercase rule must not match a mixed-case input in case-sensitive mode.
+
+  $ cat >rules.tsv <<~~
+  > north america/usa/ca/*	*/*/California/*
+  > ~~
+  $ echo '{"region": "North America", "country": "USA", "division": "CA", "location": "Los Angeles"}' \
+  >   | ${AUGUR} curate apply-geolocation-rules \
+  >       --no-default-rules --geolocation-rules rules.tsv --case-sensitive
+  {"region": "North America", "country": "USA", "division": "CA", "location": "Los Angeles"}
