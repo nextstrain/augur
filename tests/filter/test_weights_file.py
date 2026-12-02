@@ -2,6 +2,7 @@ import pytest
 
 from augur.filter.subsample import get_weighted_group_sizes
 from augur.filter.weights_file import InvalidWeightsFile, get_default_weight, read_weights_file
+from augur.io.file import PANDAS_READ_CSV_OPTIONS
 
 
 class TestReadWeightsFile:
@@ -118,3 +119,15 @@ class TestWeightedGroupSizesLiteralNA:
             ("ZA", "2024"): 1,
             ("ZA", "2025"): 1,
         }
+
+
+class TestWeightsFileUsesSharedReadOptions:
+    def test_follows_shared_pandas_read_csv_options(self, tmp_path, monkeypatch):
+        """read_weights_file() should take its NA handling from PANDAS_READ_CSV_OPTIONS rather than its own copy."""
+        weights_file = tmp_path / "weights.tsv"
+        weights_file.write_text("country_code\tweight\nNA\t3\nZA\t1\n", encoding="utf-8")
+
+        assert read_weights_file(str(weights_file))["country_code"].tolist() == ["NA", "ZA"]
+
+        monkeypatch.setitem(PANDAS_READ_CSV_OPTIONS, "na_filter", True)
+        assert read_weights_file(str(weights_file))["country_code"].isna().tolist() == [True, False]

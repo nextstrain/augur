@@ -196,7 +196,6 @@ def read_metadata(
         "sep": _get_delimiter(metadata_file, delimiters),
         "engine": "c",
         "skipinitialspace": True,
-        "na_filter": False,
         "low_memory": False,
         **PANDAS_READ_CSV_OPTIONS,
     }
