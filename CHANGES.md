@@ -10,6 +10,7 @@
 
 * curate rename: Filter missing and colliding `--field-map` entries without mutating the list by stale index so subsequent valid renames are not dropped or stopped by `IndexError`. [#1757][] @chenyangsu
 * curate transform-strain-name: Treat a null strain value as missing so backup fields can be used instead of raising a `TypeError`. A missing strain no longer raises a `KeyError` when `--strain-regex` matches an empty string. [#1906][] @Noxy-HNR
+* parse: `--fix-dates` now leaves dates that cannot be parsed (e.g. `2020-13-45`) unchanged and prints a warning, as documented, instead of crashing with an `InvalidDate` error. [#PR][] @Mohith-Kumar28
 
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
