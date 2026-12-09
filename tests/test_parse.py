@@ -9,6 +9,13 @@ from augur import parse
 
 
 class TestParse:
+    def test_fix_dates_invalid_ambiguous_date_returns_input(self, capsys):
+        # Dates that neither pandas nor Augur can parse should be returned
+        # unchanged with a warning instead of raising InvalidDate.
+        for invalid_date in ("2020-13-45", "20"):
+            assert parse.fix_dates(invalid_date) == invalid_date
+            assert "WARNING" in capsys.readouterr().err
+
     def test_fix_dates(self, capsys):
         full_date = "4-5-2020"
         assert parse.fix_dates(full_date) == "2020-05-04"
