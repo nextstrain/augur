@@ -1,5 +1,12 @@
 from unittest import mock
-from augur.export_v2 import is_numeric, format_number, attr_confidence
+from Bio.Phylo.BaseTree import Clade, Tree
+from augur.export_v2 import (
+    is_numeric,
+    format_number,
+    attr_confidence,
+    node_div,
+    convert_tree_to_json_structure,
+)
 
 class TestIsNumeric():
     """This tests _our_ is_numeric function, it's not a philosophical discussion about numbers!"""
@@ -84,3 +91,42 @@ class TestConfidenceExtraction():
     @mock.patch("augur.export_v2.warn", no_op)
     def test_unknown_confidence(self):
         assert {} == attr_confidence("name", {"key": "x", "key_confidence": "0.999"}, "key")
+
+
+class TestConvertTreeToJsonStructure():
+    def test_root_divergence_from_mutation_length(self):
+        child = Clade(name="child")
+        root = Clade(name="root", clades=[child])
+        tree = Tree(root=root)
+        node_attrs = {
+            "root": {"mutation_length": 3},
+            "child": {"mutation_length": 2},
+        }
+        result = convert_tree_to_json_structure(root, node_attrs, node_div(tree, node_attrs))
+        assert result["node_attrs"]["div"] == 3
+        assert result["children"][0]["node_attrs"]["div"] == 5
+
+    def test_root_divergence_from_newick_branch_length(self):
+        child = Clade(name="child", branch_length=0.25)
+        root = Clade(name="root", branch_length=0.5, clades=[child])
+        tree = Tree(root=root)
+        node_attrs = {"root": {}, "child": {}}
+        result = convert_tree_to_json_structure(root, node_attrs, node_div(tree, node_attrs))
+        assert result["node_attrs"]["div"] == 0.5
+        assert result["children"][0]["node_attrs"]["div"] == 0.75
+
+    def test_root_divergence_zero_and_none(self):
+        child = Clade(name="child")
+        root = Clade(name="root", clades=[child])
+        tree = Tree(root=root)
+        node_attrs = {
+            "root": {"mutation_length": 0},
+            "child": {"mutation_length": 4},
+        }
+        result = convert_tree_to_json_structure(root, node_attrs, node_div(tree, node_attrs))
+        assert result["node_attrs"]["div"] == 0
+        assert result["children"][0]["node_attrs"]["div"] == 4
+
+        result_no_div = convert_tree_to_json_structure(root, {"root": {}, "child": {}}, None)
+        assert "div" not in result_no_div["node_attrs"]
+        assert "div" not in result_no_div["children"][0]["node_attrs"]

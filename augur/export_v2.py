@@ -117,7 +117,7 @@ def node_div(T, node_attrs):
         return lambda node, metadata: node.branch_length
     return None
 
-def convert_tree_to_json_structure(node, metadata, get_div, div=0):
+def convert_tree_to_json_structure(node, metadata, get_div, div=None):
     """
     converts the Biopython tree structure to a dictionary that can
     be written to file as a json. This is called recursively.
@@ -131,8 +131,9 @@ def convert_tree_to_json_structure(node, metadata, get_div, div=0):
         (None or function)
         Function returns divergence for this node. Arguments: (node, metadata_for_node)
         If None then divergence is not defined for this dataset and so 'div' is not set on returned nodes.
-    div : int
-        cumulative divergence leading to the current node (root = 0)
+    div : int or float, optional
+        cumulative divergence leading to the current node. When None, initialized
+        from `get_div` for `node` (defaulting to 0 if `get_div` returns None).
 
     Returns
     -------
@@ -143,6 +144,9 @@ def convert_tree_to_json_structure(node, metadata, get_div, div=0):
     node_struct = {'name': node.name, 'node_attrs': {}, 'branch_attrs': {}}
 
     if get_div is not None: # Store the (cumulative) observed divergence prior to this node
+        if div is None:
+            root_div = get_div(node, metadata.get(node.name, {}))
+            div = 0 if root_div is None else root_div
         node_struct["node_attrs"]["div"] = format_number(div, precision=6)
 
     if node.clades:
