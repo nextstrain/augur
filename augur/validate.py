@@ -14,7 +14,7 @@ from pathlib import Path
 from referencing import Registry
 from textwrap import indent
 from typing import Iterable, Union
-from augur.argparse_ import add_subparser
+from augur.argparse_ import SUBPARSER_ATTRIBUTE, add_subparser
 from augur.data import as_file
 from augur.io.file import open_file
 from augur.io.print import print_err
@@ -474,6 +474,7 @@ def measurements_collection_config(collection_config_json, **kwargs):
 def register_parser(parent_subparsers):
     # Not using utils.first_line for help here because it results in a circular import
     parser = parent_subparsers.add_parser("validate", help=__doc__)
+    parser.set_defaults(**{SUBPARSER_ATTRIBUTE: parser})
     subparsers = parser.add_subparsers(dest="subcommand", help="Which file(s) do you want to validate?")
 
     add_subparser(subparsers, "export-v2", help="validate JSON intended for auspice v2") \
@@ -495,6 +496,10 @@ def register_parser(parent_subparsers):
 
 
 def run(args):
+    if not args.subcommand:
+        getattr(args, SUBPARSER_ATTRIBUTE).print_help()
+        return 2
+
     try:
         globals()[args.subcommand.replace('-','_')](**vars(args))
     except ValidateError as e:
