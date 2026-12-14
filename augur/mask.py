@@ -180,7 +180,7 @@ def register_arguments(parser):
     parser.add_argument('--mask-invalid', action='store_true', help="FASTA Only: Mask invalid nucleotides")
     parser.add_argument("--mask-sites", nargs='+', action=ExtendOverwriteDefault, type = int,  help="1-indexed list of sites to mask")
     parser.add_argument('--output', '-o', help="output file")
-    parser.add_argument('--no-cleanup', dest="cleanup", action="store_false",
+    parser.add_argument('--no-cleanup', action="store_true",
                         help="Leave intermediate files around. May be useful for debugging")
 
 def register_parser(parent_subparsers):
@@ -238,7 +238,7 @@ def run(args):
         if args.mask_from_beginning or args.mask_from_end or args.mask_invalid:
             print("Cannot use --mask-from-beginning, --mask-from-end, or --mask-invalid with VCF files!")
             sys.exit(1)
-        mask_vcf(mask_sites, args.sequences, out_file, args.cleanup)
+        mask_vcf(mask_sites, args.sequences, out_file, not args.no_cleanup)
     else:
         mask_fasta(mask_sites, args.sequences, out_file,
                    mask_from_beginning=args.mask_from_beginning,
@@ -247,5 +247,5 @@ def run(args):
 
     if args.output is None:
         copyfile(out_file, args.sequences)
-        if args.cleanup:
+        if not args.no_cleanup:
             os.remove(out_file)

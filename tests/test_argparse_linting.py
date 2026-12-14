@@ -1,6 +1,7 @@
 # Originally based on tests/help.py from the Nextstrain CLI project.¹
 #
 # ¹ <https://github.com/nextstrain/cli/blob/4a00d7100eff811eab6df34db73c7f6d4196e22b/tests/help.py>
+import argparse
 import pytest
 import sys
 
@@ -36,6 +37,41 @@ def help_texts():
 ])
 def test_ExtendOverwriteDefault(action):
     assert isinstance(action, ExtendOverwriteDefault)
+
+
+# Ensure we avoid store_false actions, which cause argparse and sphinx-argparse
+# to report misleading "Default: True" values in CLI help and docs.
+# See <https://github.com/nextstrain/augur/issues/1585>.
+@pytest.mark.parametrize("action", [
+    pytest.param(action, id = " ".join(command) + " " + "/".join(action.option_strings))
+        for command, parser in commands
+        for action in parser._actions
+         if action.option_strings
+])
+def test_no_store_false_action(action):
+    assert not isinstance(action, argparse._StoreFalseAction)
+
+
+def test_store_true_negative_flag_defaults():
+    """Verify negative/opt-out boolean flags have False default in argparse metadata."""
+    by_cmd = {command: parser for command, parser in commands}
+
+    cases = [
+        (("augur", "curate", "format-dates"), "--no-mask-failure", False),
+        (("augur", "mask"), "--no-cleanup", False),
+        (("augur", "filter"), "--probabilistic-sampling", True),
+        (("augur", "filter"), "--no-probabilistic-sampling", False),
+        (("augur", "refine"), "--covariance", True),
+        (("augur", "refine"), "--no-covariance", False),
+        (("augur", "refine"), "--stochastic-resolve", False),
+        (("augur", "refine"), "--greedy-resolve", True),
+    ]
+    for command, flag, expected_default in cases:
+        parser = by_cmd[command]
+        action = next(a for a in parser._actions if flag in a.option_strings)
+        assert action.default is expected_default, (
+            f"{' '.join(command)} {flag}: expected default {expected_default!r}, got {action.default!r}"
+        )
 
 
 @pytest.mark.parametrize("command", [command for command, parser in commands], ids = lambda command: " ".join(command))
