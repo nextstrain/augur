@@ -214,3 +214,16 @@ def test_load_yaml_schema(tmp_path, ext):
     validator = load_json_schema(schema_file)
     valid_data = {"name": "test"}
     validate_json(valid_data, validator, "")
+
+
+def test_validate_no_subcommand_shows_help(capsys):
+    import augur
+
+    rc = augur.run(["validate"])
+    captured = capsys.readouterr()
+
+    assert rc == 2
+    assert captured.err == ""
+    assert captured.out.startswith("usage: augur validate [-h]")
+    assert "export-v2" in captured.out
+    assert "measurements-collection-config" in captured.out
