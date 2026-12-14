@@ -193,15 +193,17 @@ def register_parser(parent_subparsers):
                                 "Overrides anything specified by --root.")
     parser.add_argument('--remove-outgroup', action="store_true", help="Remove the outgroup supplied via '--root'"
                                 "This is only valid when a single strain name has been supplied as the root.")
-    parser.add_argument('--covariance', dest='covariance', action='store_true', help="Account for covariation when estimating "
+    covariance_group = parser.add_mutually_exclusive_group()
+    covariance_group.add_argument('--covariance', action='store_true', default=True, help="Account for covariation when estimating "
                                 "rates and/or rerooting. "
                                 "Use --no-covariance to turn off.")
-    parser.add_argument('--no-covariance', dest='covariance', action='store_false')  #If you set help here, it displays 'default: True' - which is confusing!
+    covariance_group.add_argument('--no-covariance', action='store_true', help="Do not account for covariation when estimating "
+                                "rates and/or rerooting.")
 
     resolve_group = parser.add_mutually_exclusive_group()
     resolve_group.add_argument('--keep-polytomies', action='store_true', help='Do not attempt to resolve polytomies')
     resolve_group.add_argument('--stochastic-resolve', action='store_true', help='Resolve polytomies via stochastic subtree building rather than greedy optimization')
-    resolve_group.add_argument('--greedy-resolve', action='store_false', dest='stochastic_resolve') # inverse of `--stochastic-resolve` to facilitate changing defaults in the future
+    resolve_group.add_argument('--greedy-resolve', action='store_true', default=True, help='Resolve polytomies via greedy optimization rather than stochastic subtree building')
 
     parser.add_argument('--precision', type=int, choices=[0,1,2,3], help="precision used by TreeTime to determine the number of grid points that are used for the evaluation of the branch length interpolation objects. Values range from 0 (rough) to 3 (ultra fine) and default to 'auto'.")
     parser.add_argument('--date-format', default="%Y-%m-%d", help="date format")
@@ -220,7 +222,6 @@ def register_parser(parent_subparsers):
                         default='mutations-per-site', help='Units in which sequence divergences is exported.')
     parser.add_argument('--seed', type=int, help='seed for random number generation')
     parser.add_argument('--verbosity', type=int, default=1, help='treetime verbosity, between 0 and 6 (higher values more output)')
-    parser.set_defaults(covariance=True)
     return parser
 
 
@@ -347,7 +348,7 @@ def run(args):
                     precision = 'auto' if args.precision is None else args.precision,
                     clock_rate=args.clock_rate, clock_std=args.clock_std_dev,
                     clock_filter_iqd=args.clock_filter_iqd, keep_ids=keep_ids, max_iter=args.max_iter,
-                    covariance=args.covariance, resolve_polytomies=(not args.keep_polytomies),
+                    covariance=(args.covariance and not args.no_covariance), resolve_polytomies=(not args.keep_polytomies),
                     stochastic_resolve=args.stochastic_resolve, verbosity=args.verbosity, rng_seed=args.seed,
                     gtr=gtr)
 

@@ -11,7 +11,7 @@ from functools import cache
 from textwrap import dedent
 from typing import Optional
 
-from augur.argparse_ import ExtendOverwriteDefault, SKIP_AUTO_DEFAULT_IN_HELP
+from augur.argparse_ import ExtendOverwriteDefault
 from augur.dates import get_numerical_date_from_value
 from augur.dates.ambiguous_date import max_day_for_year_month
 from augur.errors import AugurError
@@ -82,10 +82,9 @@ def register_parser(parent_subparsers):
         choices=list(DataErrorMethod),
         default=DataErrorMethod.ERROR_FIRST,
         help="How should failed date formatting be reported.")
-    optional.add_argument("--no-mask-failure", dest="mask_failure",
-        action="store_false",
-        help="Do not mask dates with 'XXXX-XX-XX' and return original date string if date formatting failed. " +
-             f"(default: False{SKIP_AUTO_DEFAULT_IN_HELP})")
+    optional.add_argument("--no-mask-failure",
+        action="store_true",
+        help="Do not mask dates with 'XXXX-XX-XX' and return original date string if date formatting failed.")
 
     return parser
 
@@ -314,7 +313,7 @@ def run(args, records):
             if formatted_date_string is None:
                 # Mask failed date formatting before processing error methods
                 # to ensure failures are masked even when failures are "silent"
-                if args.mask_failure:
+                if not args.no_mask_failure:
                     record[field] = "XXXX-XX-XX"
 
                 if failure_reporting is DataErrorMethod.SILENT:

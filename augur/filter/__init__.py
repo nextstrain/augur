@@ -61,8 +61,8 @@ def register_arguments(parser):
     subsample_limits_group.add_argument('--sequences-per-group', type=int, help=descriptions['sequences_per_group'])
     subsample_limits_group.add_argument('--subsample-max-sequences', type=int, help=descriptions['subsample_max_sequences'])
     probabilistic_sampling_group = subsample_group.add_mutually_exclusive_group()
-    probabilistic_sampling_group.add_argument('--probabilistic-sampling', action='store_true', help=descriptions['probabilistic_sampling'])
-    probabilistic_sampling_group.add_argument('--no-probabilistic-sampling', action='store_false', dest='probabilistic_sampling')
+    probabilistic_sampling_group.add_argument('--probabilistic-sampling', action='store_true', default=True, help=descriptions['probabilistic_sampling'])
+    probabilistic_sampling_group.add_argument('--no-probabilistic-sampling', action='store_true', help="Do not allow probabilistic sampling during subsampling.")
     subsample_group.add_argument('--group-by-weights', type=str, metavar="FILE", help=descriptions['group_by_weights'])
     subsample_group.add_argument('--priority', type=str, help=dedent("""\
         tab-delimited file with list of priority scores for strains (e.g., "<strain>\\t<priority>") and no header.
@@ -92,8 +92,6 @@ def register_arguments(parser):
     deprecated_group.add_argument('-o', metavar="FILE", help="alias to --output-sequences" + SKIP_AUTO_DEFAULT_IN_HELP)
     deprecated_group.add_argument('--non-nucleotide', action='store_true', help=descriptions['non_nucleotide_cli'])
 
-    parser.set_defaults(probabilistic_sampling=True)
-
 
 def register_parser(parent_subparsers):
     parser = parent_subparsers.add_parser("filter", help=__doc__)
@@ -114,6 +112,8 @@ def run(args):
     if args.non_nucleotide:
         print_err("WARNING: --non-nucleotide is deprecated. Use --exclude-invalid instead.")
         args.exclude_invalid = True
+    if args.no_probabilistic_sampling:
+        args.probabilistic_sampling = False
 
     from .validate_arguments import validate_arguments
     # Validate arguments before attempting any I/O.
