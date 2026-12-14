@@ -2,6 +2,11 @@
 
 ## __NEXT__
 
+### Bug fixes
+
+* curate abbreviate-authors: Trim leading and trailing whitespace from the author field and use the configured default for whitespace-only values. [#2084][] @zerafachris
+
+[#2084]: https://github.com/nextstrain/augur/issues/2084
 
 ## 35.0.0 (30 December 2026)
 
