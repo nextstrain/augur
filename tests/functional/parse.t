@@ -145,3 +145,26 @@ Run without --fix-dates. The date is left unchanged.
   $ cat "metadata.tsv"
   strain	date
   SEQ1	05/01/2020
+
+Run with --fix-dates on invalid dates like "0" and "99999".
+Warnings should be emitted and the original values preserved without crashing.
+
+  $ cat >invalid_dates.fasta <<~~
+  > >SEQ1|0
+  > ACTG
+  > >SEQ2|99999
+  > ACTG
+  > ~~
+  $ ${AUGUR} parse \
+  >   --sequences invalid_dates.fasta \
+  >   --output-sequences "sequences.fasta" \
+  >   --output-metadata "metadata.tsv" \
+  >   --fields id date \
+  >   --fix-dates dayfirst
+  WARNING: unable to parse 0 as date .* (re)
+  WARNING: unable to parse 99999 as date .* (re)
+
+  $ cat "metadata.tsv"
+  id	date
+  SEQ1	0
+  SEQ2	99999
