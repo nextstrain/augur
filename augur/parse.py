@@ -10,6 +10,7 @@ from .argparse_ import ExtendOverwriteDefault
 from .io.file import open_file
 from .io.sequences import read_sequences, write_sequences
 from .dates import get_numerical_date_from_value
+from .dates.errors import InvalidDate
 from .errors import AugurError
 
 PARSE_DEFAULT_ID_COLUMNS = ("id", "strain", "name")
@@ -57,12 +58,12 @@ def fix_dates(d: str, dayfirst: bool = True) -> str:
             return "%d-%02d-XX"%(dto.year, dto.month)
         else:
             return "%d-%02d-%02d"%(dto.year, dto.month, dto.day)
-    except ValueError as e:
+    except (ValueError, OverflowError) as e:
         # If the date can't be parsed by pandas above or as our own ambiguous
         # date format (e.g., "2020-XX-XX"), let the user know.
         try:
             parsed_date = get_numerical_date_from_value(d, "%Y-%m-%d")
-        except ValueError:
+        except (ValueError, InvalidDate, OverflowError):
             parsed_date = None
 
         if parsed_date is None:

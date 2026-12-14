@@ -29,8 +29,23 @@ class TestParse:
         # We should warn the user when their dates cannot be parsed by pandas or
         # as a valid ambiguous date.
         malformed_date = "Aaasd123AS"
-        assert(parse.fix_dates(malformed_date)) == malformed_date
+        assert parse.fix_dates(malformed_date) == malformed_date
         assert "WARNING" in capsys.readouterr().err
+
+        # Invalid numeric, out-of-range, and malformed ambiguous dates should
+        # return unchanged with a warning rather than raising InvalidDate or
+        # OverflowError (issue #1669).
+        invalid_dates = [
+            "0",
+            "99999",
+            "2020-02-30",
+            "2020-XX-01",
+            "99999999999999999999-01-01",
+        ]
+        for invalid_date in invalid_dates:
+            for dayfirst in (True, False):
+                assert parse.fix_dates(invalid_date, dayfirst=dayfirst) == invalid_date
+                assert "WARNING" in capsys.readouterr().err
 
     def test_prettify(self):
         # test trim
