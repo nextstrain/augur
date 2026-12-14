@@ -20,7 +20,7 @@ def parse_authors(
     abbr_authors_field: str = None,
 ) -> dict:
     # Strip and normalize whitespace
-    new_authors = re.sub(r"\s+", " ", record[authors_field])
+    new_authors = " ".join(record[authors_field].split())
 
     if new_authors == "":
         new_authors = default_value
