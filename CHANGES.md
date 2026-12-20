@@ -10,6 +10,7 @@
 
 * curate rename: Filter missing and colliding `--field-map` entries without mutating the list by stale index so subsequent valid renames are not dropped or stopped by `IndexError`. [#1757][] @chenyangsu
 * curate transform-strain-name: Treat a null strain value as missing so backup fields can be used instead of raising a `TypeError`. A missing strain no longer raises a `KeyError` when `--strain-regex` matches an empty string. [#1906][] @Noxy-HNR
+* titers tree: Count a branch without a length as zero when choosing the longest branch of a titer split, instead of raising `TypeError: '>' not supported between instances of 'float' and 'NoneType'`. Newick leaves the length of a branch optional and the root commonly has none, as in the trees written by TreeTime.
 
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
