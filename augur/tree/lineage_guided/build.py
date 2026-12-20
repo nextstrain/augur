@@ -16,6 +16,10 @@ from .guide import LineageNode
 # builder(alignment_path, output_path) -> tree or None on failure
 TreeBuilder = Callable[[str, str], Optional[Phylo.BaseTree.Tree]]
 
+# Appended to the name of the founder when a lineage subtree is grafted onto its parent,
+# marking the node as the root of that lineage.
+LINEAGE_ROOT_SUFFIX = '_internal'
+
 
 def p_distance(a: SeqRecord, b: SeqRecord) -> float:
     """Fraction of sites with an unambiguous nucleotide in both sequences at which they differ."""
@@ -93,7 +97,8 @@ def graft_subtree(parent_tree, child_tree, founder: str, keep_founders: bool = F
 
     The founder is a tip of the parent subtree and the root of the child subtree, or a
     child of its root. The tip is replaced by the child subtree and renamed
-    '<founder>_internal'; the founder itself is kept as a tip only with keep_founders.
+    '<founder>' + LINEAGE_ROOT_SUFFIX, which marks it as the root of the lineage; the
+    founder itself is kept as a tip only with keep_founders.
     Returns whether grafting took place.
     """
     parent_node = find_clade(parent_tree, founder)
@@ -117,7 +122,7 @@ def graft_subtree(parent_tree, child_tree, founder: str, keep_founders: bool = F
         clades = [c for c in root.clades if c.name != founder or keep_founders]
     parent_node.clades = clades
     if parent_node.name:
-        parent_node.name += "_internal"
+        parent_node.name += LINEAGE_ROOT_SUFFIX
     return True
 
 
@@ -153,22 +158,44 @@ def stitch_subtrees(root: LineageNode, sequences: Dict[str, SeqRecord], builder:
     return root.subtree
 
 
+def set_minimum_stem_length(tree, minimum: float) -> int:
+    """
+    Give the stem of every grafted lineage at least the given length, and return how
+    many stems were lengthened.
+
+    A stem of zero length is what the alignment says when the founder of a lineage is
+    identical to the ancestor it branches off, but `augur refine` prunes internal
+    branches shorter than 0.1 substitutions, whatever the polytomy settings, which
+    dissolves the lineage into its parent again. Both lengths are far below the
+    resolution of the alignment.
+    """
+    lengthened = 0
+    for node in tree.find_clades():
+        if node.clades and (node.name or '').endswith(LINEAGE_ROOT_SUFFIX) \
+                and (node.branch_length or 0) < minimum:
+            node.branch_length = minimum
+            lengthened += 1
+    return lengthened
+
+
 def collapse_short_branches(tree, threshold: float) -> int:
     """
     Collapse internal branches shorter than threshold into polytomies, in place, and
     merge nodes with a single child into it.
 
-    A lineage whose founder sits at zero distance from the node where tips of its parent
-    lineage branch off thereby gets a polytomy that contains those tips, rather than a
-    zero length stem that a later step would collapse in an arbitrary way. Single child
-    nodes are left where grafting removed the founder of a lineage. A branch without a
-    length is kept, as its length is unknown.
+    The stem of a grafted lineage is never collapsed, however short it is, so that each
+    lineage stays monophyletic: dissolving it would spill the lineage into the polytomy
+    of its parent, next to the stems of its sister lineages. Collapsing is thereby
+    confined to within the subtree of a lineage. Single child nodes are merged all the
+    same, which leaves the lineage a clade; they arise where grafting removed the
+    founder of a lineage. A branch without a length is kept, as its length is unknown.
     """
     n_collapsed = 0
     for node in tree.find_clades(order='postorder'):
         children = []
         for child in node.clades:
-            short = child.branch_length is not None and child.branch_length < threshold
+            short = (child.branch_length is not None and child.branch_length < threshold
+                     and not (child.name or '').endswith(LINEAGE_ROOT_SUFFIX))
             if child.clades and (short or len(child.clades) == 1):
                 for grandchild in child.clades:
                     grandchild.branch_length = (grandchild.branch_length or 0) + (child.branch_length or 0)

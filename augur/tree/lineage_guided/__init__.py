@@ -19,7 +19,8 @@ from ...io.metadata import DEFAULT_DELIMITERS, DEFAULT_ID_COLUMNS, METADATA_DATE
 from ...io.sequences import read_sequences
 from .assign import (assign_founders, assign_sequences, load_assignments, oldest_sequence,
                      write_lineages)
-from .build import TreeBuilder, collapse_short_branches, stitch_subtrees
+from .build import (TreeBuilder, collapse_short_branches, set_minimum_stem_length,
+                    stitch_subtrees)
 from .guide import GuideTree
 
 
@@ -233,5 +234,9 @@ def run(args, alignment: str, builder: TreeBuilder, builder_description: str,
     n_collapsed = collapse_short_branches(tree, threshold)
     print(f"\nCollapsed {n_collapsed} internal branches shorter than {args.collapse_threshold} "
           f"substitutions ({threshold:.2e} per site) or leading to a single child")
+    # a hair above the threshold, which augur refine applies as a strict minimum
+    n_lengthened = set_minimum_stem_length(tree, 1.01 * threshold)
+    print(f"Lengthened the stem of {n_lengthened} lineages to {args.collapse_threshold} "
+          f"substitutions, so that later steps keep them")
     tree.ladderize()
     return tree
