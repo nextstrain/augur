@@ -1,5 +1,6 @@
 """Predict titers from an existing landscape model.
 """
+from augur.argparse_ import ExtendOverwriteDefault
 from augur.reconstruct_sequences import load_alignments
 import csv
 import json
@@ -10,8 +11,8 @@ def register_parser(parent_subparsers):
     parser = parent_subparsers.add_parser("predict", help=__doc__)
 
     parser.add_argument("--titers", required=True, help="TSV file with pairs of test_virus and reference_virus to predict log2 titers for with optional serum id and observed log2 titer")
-    parser.add_argument("--alignments", nargs="+", required=True, help="sequence to be used in the substitution model, supplied as FASTA files")
-    parser.add_argument("--gene-names", nargs="+", required=True, help="names of the sequences in the alignment, same order assumed")
+    parser.add_argument("--alignments", nargs="+", action=ExtendOverwriteDefault, required=True, help="sequence to be used in the substitution model, supplied as FASTA files")
+    parser.add_argument("--gene-names", nargs="+", action=ExtendOverwriteDefault, required=True, help="names of the sequences in the alignment, same order assumed")
     parser.add_argument("--model", required=True, help="JSON file with model parameters")
     parser.add_argument("--by-serum-group", action="store_true", help="predict titers per serum group from the given model parameters")
     parser.add_argument("--seed", type=int, help="random seed to use for sampling predicted titers from a normal distribution")

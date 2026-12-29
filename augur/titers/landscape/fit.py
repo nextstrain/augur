@@ -1,6 +1,7 @@
 """Fit a landscape model to titers.
 """
 from augur.errors import AugurError
+from augur.argparse_ import ExtendOverwriteDefault
 from augur.reconstruct_sequences import load_alignments
 from collections import Counter
 import json
@@ -25,10 +26,10 @@ def register_parser(parent_subparsers):
     parser = parent_subparsers.add_parser("fit", help=__doc__)
 
     parser.add_argument("--titers", required=True, help="file with titer measurements")
-    parser.add_argument("--alignments", nargs="+", required=True, help="sequence to be used in the substitution model, supplied as FASTA files")
-    parser.add_argument("--gene-names", nargs="+", required=True, help="names of the sequences in the alignment, same order assumed")
+    parser.add_argument("--alignments", nargs="+", action=ExtendOverwriteDefault, required=True, help="sequence to be used in the substitution model, supplied as FASTA files")
+    parser.add_argument("--gene-names", nargs="+", action=ExtendOverwriteDefault, required=True, help="names of the sequences in the alignment, same order assumed")
     parser.add_argument("--seed", type=int, help="random seed to initialize random number generator")
-    parser.add_argument("--reference-alignments", required=True, nargs="+", help="reference amino acid sequence(s) for each gene relative to which substitutions will be considered derived")
+    parser.add_argument("--reference-alignments", required=True, nargs="+", action=ExtendOverwriteDefault, help="reference amino acid sequence(s) for each gene relative to which substitutions will be considered derived")
 
     parser.add_argument("--only-parse-alignment", action="store_true", help="parse the alignment to find substitutions and exit without fitting the model")
 

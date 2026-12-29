@@ -1,5 +1,6 @@
 """Annotate a tree with antigenic advance from an existing landscape model.
 """
+from augur.argparse_ import ExtendOverwriteDefault
 from augur.errors import AugurError
 from augur.io import write_json
 from augur.reconstruct_sequences import load_alignments
@@ -15,8 +16,8 @@ def register_parser(parent_subparsers):
 
     parser.add_argument("--substitution-weights", required=True, help="parquet file with weights per substitution and posterior sample defined in columns named 'posterior_sample', 'substitution', and 'value'")
     parser.add_argument("--tree", required=True, help="Newick file of a tree with named internal nodes for which antigenic advance should be calculated")
-    parser.add_argument("--alignments", nargs="+", required=True, help="FASTA file(s) of sequences used to fit the given substitution weights with one sequence per node in the given tree")
-    parser.add_argument("--gene-names", nargs="+", required=True, help="names of the genes represented by each alignment, given in the same order")
+    parser.add_argument("--alignments", nargs="+", action=ExtendOverwriteDefault, required=True, help="FASTA file(s) of sequences used to fit the given substitution weights with one sequence per node in the given tree")
+    parser.add_argument("--gene-names", nargs="+", action=ExtendOverwriteDefault, required=True, help="names of the genes represented by each alignment, given in the same order")
     parser.add_argument("--attribute-prefix", default="", help="prefix for node attributes in the JSON output including cumulative titer drop ('cTiterSub') and per-substitution titer drop ('dTiterSub'). Set a prefix to disambiguate annotations from multiple substitution model JSONs in the final Auspice JSON.")
     parser.add_argument("--group-by", help="name of a column to group substitution weights by")
     parser.add_argument("--output-node-data", required=True, help="node data JSON file with antigenic advance per node")
