@@ -38,7 +38,7 @@ jobs:
     - run: npx pyright --stats
 
   pytest-cram:
-    name: pytest-cram (${{ matrix.conda-args }} ${{ matrix.pip-args }})
+    name: pytest-cram (${{ matrix.conda-args }} ${{ matrix.pip-args }}${{ matrix.sqlite && format('sqlite={0}', matrix.sqlite) }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -52,8 +52,8 @@ jobs:
           # Latest versions of Biopython and Numpy
           - { conda-args: 'python=3.14', pip-args: 'biopython numpy'               }
           # Earlier SQLite versions
-          - { conda-args: 'sqlite=3.39.0', pip-args: '' }
-          - { conda-args: 'sqlite=3.53.0', pip-args: '' }
+          - { conda-args: 'python=3.14', pip-args: '', sqlite: '3.39.0' }
+          - { conda-args: 'python=3.14', pip-args: '', sqlite: '3.53.0' }
 
     defaults:
       run:
@@ -77,6 +77,13 @@ jobs:
         cache-environment: true
         cache-environment-key: ${{ env.DATE }}
         environment-name: augur
+
+    # Install SQLite in isolation to avoid dependency conflicts.
+    - name: Install SQLite
+      if: matrix.sqlite
+      run: |
+        micromamba create -y -p "$RUNNER_TEMP/sqlite-env" -c conda-forge sqlite=${{ matrix.sqlite }}
+        echo "SQLITE3=$RUNNER_TEMP/sqlite-env/bin/sqlite3" >> "$GITHUB_ENV"
 
     # Install the local version of Augur and Python dependencies.
     - run: pip install .[dev,titers] ${{ matrix.pip-args }}
