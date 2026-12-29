@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$id": "https://nextstrain.org/schemas/augur/titers-landscape-fit",
+  "title": "augur titers landscape fit output",
+  "description": "The full titer landscape model from the fit subcommand with posterior samples per parameter.",
+  "type": "object",
+  "required": [
+    "potency",
+    "bP_base",
+    "bP_sigma",
+    "sigma",
+    "substitution"
+  ],
+  "properties": {
+    "potency": {
+      "description": "Baseline titers per serum id",
+      "$ref": "#/definitions/samplesByName"
+    },
+    "bP_base": {
+      "description": "Population average baseline titer",
+      "$ref": "#/definitions/posteriorSamples"
+    },
+    "bP_sigma": {
+      "description": "Variance of the average baseline titer",
+      "$ref": "#/definitions/posteriorSamples"
+    },
+    "sigma": {
+      "description": "Variance of the observed titer measurements",
+      "$ref": "#/definitions/posteriorSamples"
+    },
+    "bE_base": {
+      "description": "Egg-passaging effect",
+      "$ref": "#/definitions/posteriorSamples"
+    },
+    "bS_sigma": {
+      "description": "Variance of substitution effects across all substitutions",
+      "$ref": "#/definitions/posteriorSamples"
+    },
+    "substitution": {
+      "description": "Population average substitution effect",
+      "$ref": "#/definitions/samplesByName"
+    },
+    "serum_group": {
+      "description": "Name of the group used to estimate group-specific substitution effects (e.g., serum-specific effects or birth-year-specific effects)",
+      "type": "string"
+    },
+    "serum_substitution": {
+      "description": "Group-specific substitution effects",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/definitions/samplesByName"
+      }
+    }
+  },
+  "dependencies": {
+    "serum_group": ["serum_substitution"],
+    "serum_substitution": ["serum_group"],
+    "bS_sigma": ["serum_substitution"]
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "posteriorSamples": {
+      "description": "One number per posterior sample. All arrays in the file must have the same length. This schema does not enforce that.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "number"
+      }
+    },
+    "samplesByName": {
+      "description": "Object with at least one entry. Each key is a free-form name and each value is an array of posterior samples.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/definitions/posteriorSamples"
+      }
+    }
+  }
+}

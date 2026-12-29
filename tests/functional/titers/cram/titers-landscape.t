@@ -41,6 +41,7 @@ Predict titers from training data and full model JSON.
   >   --max-posterior-samples 10 \
   >   --model full_model.json \
   >   --output predicted_titers.tsv
+  Validating schema of 'full_model.json'...
   Predicted 272 measurements for 66 sera and 62 viruses.
 
 Annotate antigenic advance from a tree and substitution effects.

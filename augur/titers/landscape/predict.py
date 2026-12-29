@@ -1,7 +1,9 @@
 """Predict titers from an existing landscape model.
 """
 from augur.argparse_ import ExtendOverwriteDefault
+from augur.errors import AugurError
 from augur.reconstruct_sequences import load_alignments
+from augur.validate import validate_json, ValidateError, load_json_schema
 import csv
 import json
 import numpy as np
@@ -41,6 +43,12 @@ def run(args):
     # Load model.
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)
+
+    schema_validator = load_json_schema("schema-titers-landscape-fit.json")
+    try:
+        validate_json(model, schema_validator, args.model)
+    except ValidateError as e:
+        raise AugurError(e)
 
     sigma = np.array(model["sigma"])
     posterior_samples = len(sigma)
