@@ -12,6 +12,14 @@
     "substitution"
   ],
   "properties": {
+    "references": {
+      "description": "Reference sequences per gene representing the ancestral allele for each substitution in the model",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "potency": {
       "description": "Baseline titers per serum id",
       "$ref": "#/definitions/samplesByName"

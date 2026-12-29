@@ -622,6 +622,10 @@ def run(args):
     if args.output_model:
         print("Saving model to JSON", flush=True)
         model_params = {
+            "references": {
+                gene: str(reference_alignments[gene][0].seq)
+                for gene in args.gene_names
+            },
             "potency": {},
             "bP_base": serialize_array(np.array(samples["bP_base"][-posterior_samples_to_save:])),
             "bP_sigma": serialize_array(np.array(samples["bP_sigma"][-posterior_samples_to_save:])),

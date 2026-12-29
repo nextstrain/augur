@@ -25,6 +25,7 @@ Test titer landscape fit with titers and alignment.
     "bP_sigma",
     "bS_sigma",
     "potency",
+    "references",
     "serum_group",
     "serum_substitution",
     "sigma",
