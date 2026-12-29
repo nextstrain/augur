@@ -76,3 +76,13 @@ class TestBranchLabellerArgParsing:
         column = "A"
         with pytest.raises(AugurError):
             traits.BranchLabeller(*branch_labels_args("--branch-labels A --branch-confidence A=B=75"), column)
+
+
+class TestIsEmpty:
+    @pytest.mark.parametrize("value", ["", " ", "   ", "\t", " \t "])
+    def test_empty_values(self, value):
+        assert traits.is_empty(value)
+
+    @pytest.mark.parametrize("value", ["?", "NA", "unknown", "-", "Colombia", " Colombia "])
+    def test_non_empty_values(self, value):
+        assert not traits.is_empty(value)

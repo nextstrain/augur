@@ -48,21 +48,32 @@ def mugration_inference(tree=None, seq_meta=None, field='country', confidence=Tr
 
     T = Phylo.read(tree, 'newick')
     traits = {}
+    unreconstructed = set() # node names excluded from reconstruction
     nodes = {n.name:n for n in T.get_terminals()}
     for name, meta in seq_meta.iterrows():
-        if field in meta and name in nodes and meta[field] != missing:
-            traits[name] = meta[field]
+        if field not in meta or name not in nodes:
+            continue
+        value = meta[field]
+        if is_empty(value):
+            # Empty values are excluded from the reconstruction entirely: they
+            # contribute nothing to the likelihood and the tip keeps its empty
+            # value rather than having one inferred. (See `_set_empty_states`.)
+            unreconstructed.add(name)
+        elif value != missing:
+            traits[name] = value
     unique_states = list(set(traits.values()))
 
     if len(unique_states)==0:
         print("WARNING: no states found for discrete state reconstruction.", file=sys.stderr)
         for node in T.find_clades():
             node.__setattr__(field, None)
+        _set_empty_states(T, field, unreconstructed, confidence)
         return T, None, {}
     elif len(unique_states)==1:
         print("WARNING: only one state found for discrete state reconstruction:", unique_states, file=sys.stderr)
         for node in T.find_clades():
             node.__setattr__(field, unique_states[0])
+        _set_empty_states(T, field, unreconstructed, confidence)
         return T, None, {}
     elif len(unique_states)<300:
         tt, letter_to_state, reverse_alphabet = \
@@ -94,7 +105,46 @@ def mugration_inference(tree=None, seq_meta=None, field='country', confidence=Tr
             node.__setattr__(field + "_entropy", S)
             node.__setattr__(field + "_confidence", conf)
 
+    _set_empty_states(tt.tree, field, unreconstructed, confidence)
+
     return tt.tree, tt.gtr, letter_to_state
+
+
+def is_empty(value):
+    """
+    Is this metadata value considered empty, i.e. excluded from reconstruction?
+    Values consisting entirely of whitespace are considered empty.
+    """
+    return str(value).strip() == ""
+
+
+def _set_empty_states(tree, field, unreconstructed, confidence):
+    """
+    Set the empty value on every node whose state is unknown, overwriting any state
+    TreeTime inferred for them, and remove the associated confidence/entropy values
+    (which describe an inference we are discarding).
+
+    A node's state is unknown if it is a tip which was excluded from the reconstruction
+    (i.e. an empty value) or an internal node where _every_ descendant tip was excluded.
+    The latter are inferred by TreeTime, but only because marginal reconstruction
+    combines the (uninformative) likelihood from the clade below with that of the rest
+    of the tree above; the resulting state is thus based on no data within the clade
+    itself, which is the very thing an empty value is asking us not to do.
+    """
+    unknown = set() # of nodes, not names, as internal nodes may be unnamed
+    for node in tree.find_clades(order='postorder'):
+        if node.is_terminal():
+            if node.name in unreconstructed:
+                unknown.add(node)
+        elif all(child in unknown for child in node.clades):
+            unknown.add(node)
+
+    for node in unknown:
+        node.__setattr__(field, "")
+        if confidence:
+            for attr in (field + "_confidence", field + "_entropy"):
+                if hasattr(node, attr):
+                    delattr(node, attr)
 
 
 class BranchLabeller():
@@ -138,6 +188,10 @@ class BranchLabeller():
 
     def _state(self, node):
         attr = getattr(node, self.column)
+        if attr is None or is_empty(attr):
+            # Tips excluded from the reconstruction (empty values) and trees
+            # where nothing could be reconstructed have no state to label.
+            return None
         if self._confidence_threshold is None:
             return attr
         conf = getattr(node, f"{self.column}_confidence", None)[attr]*100
@@ -149,10 +203,14 @@ class BranchLabeller():
         if self.column is None:
             return
         node_state = self._state(node)
+        if node_state is None:
+            return
         if not node.up:
             self.labels[node.name] = node_state
             return
-        if (parent_state:=self._state(node.up)) != node_state:
+        if (parent_state:=self._state(node.up)) is None:
+            return
+        if parent_state != node_state:
             self.labels[node.name] = f"{parent_state} → {node_state}"
         return
 
@@ -197,7 +255,9 @@ def register_parser(parent_subparsers):
                              ' are the equilibrium frequencies and t_i are apparent ones.'
                              '(or rather the time spent in a particular state on the tree)')
     parser.add_argument('--output-node-data', type=str, help='name of JSON file to save trait inferences to')
-    parser.epilog = "Note that missing data must be represented by a `?` character. Missing data will currently be inferred."
+    parser.epilog = "Note that missing data must be represented by a '?' character which will be inferred. " \
+                    "Empty values (including whitespace-only values) are excluded from the reconstruction entirely and are not inferred. " \
+                    "All other values are treated as valid states and will be reconstructed."
     return parser
 
 
