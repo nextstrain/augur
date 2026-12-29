@@ -226,6 +226,13 @@ def run(args):
                 "This can be changed with --metadata-delimiters."
             )
 
+    missing_columns = [column for column in args.columns if column not in traits.columns]
+    if missing_columns:
+        raise AugurError(
+            f"The following columns were not found in the metadata file {args.metadata!r}: "
+            + ", ".join(repr(column) for column in missing_columns)
+        )
+
     from Bio import Phylo
     T = Phylo.read(tree_fname, 'newick')
     missing_internal_node_names = [n.name is None for n in T.get_nonterminals()]

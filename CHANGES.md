@@ -2,6 +2,10 @@
 
 ## __NEXT__
 
+### Major changes
+
+* traits: Exit with an error if any of the `--columns` are not present in the metadata. Previously such columns were silently skipped, with `null` values written for every node. @jameshadfield
+
 ### Features
 
 * curate: Report the file and line when a metadata field is too large, and explain how to increase the limit with `AUGUR_FIELD_SIZE_LIMIT`. [#2070][] @bencoopertx

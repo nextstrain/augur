@@ -95,15 +95,16 @@ since "" is a valid state.
 
   $ jq -r '[.nodes[].empty] | unique[]' traits-empty.json
   
-The metadata has no 'missing' column, so we currently export 'null' values in the JSON
+The metadata has no 'missing' column, so augur traits errors (even if other requested columns exist) and no output is written.
 
   $ ${AUGUR} traits --metadata "$TESTDIR/traits/metadata.tsv" --tree "$TESTDIR/traits/tree.nwk" \
-  >  --columns missing \
+  >  --columns country1 missing \
   >  --output-node-data "traits-missing.json" > /dev/null
-  WARNING: no states found for discrete state reconstruction.
+  ERROR: The following columns were not found in the metadata file '*/traits/metadata.tsv': 'missing' (glob)
+  [2]
 
-  $ jq -r '[.nodes[].missing] | unique[]' traits-missing.json
-  null
+  $ test -f traits-missing.json
+  [1]
 
 All values of '?' is no information, so 'null' is exported
 
