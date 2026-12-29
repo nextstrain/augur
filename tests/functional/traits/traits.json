@@ -1,0 +1,767 @@
+{
+  "models": {
+    "country1": {
+      "rate": 6.492549797930486,
+      "alphabet": [
+        "American Samoa",
+        "Brazil",
+        "Colombia",
+        "Dominican Republic",
+        "Ecuador",
+        "Honduras",
+        "Panama",
+        "Puerto Rico",
+        "Venezuela",
+        "?"
+      ],
+      "equilibrium_probabilities": [
+        0.10992328385722078,
+        0.10971488710341509,
+        0.11499407613178164,
+        0.10947236387351886,
+        0.10920125028122894,
+        0.11033751944551871,
+        0.1141831606200985,
+        0.10801510982973463,
+        0.1141583488574828
+      ],
+      "transition_matrix": [
+        [
+          0.0,
+          1.1617329278390236,
+          1.095065383849586,
+          1.156879539333713,
+          1.1597930260626867,
+          1.1445102262324705,
+          1.0438591177110097,
+          1.1704674202289993,
+          1.043515171039698
+        ],
+        [
+          1.1617329278390236,
+          0.0,
+          1.1876305570006807,
+          1.0901792696000838,
+          1.091672809260389,
+          1.0844635708512684,
+          1.0444828441946303,
+          1.09773564868178,
+          1.0438630200112935
+        ],
+        [
+          1.095065383849586,
+          1.1876305570006807,
+          0.0,
+          1.065842393855099,
+          1.0656459805082596,
+          1.0650321772158649,
+          1.5615908088384145,
+          1.0634401971492975,
+          1.5631814727016953
+        ],
+        [
+          1.156879539333713,
+          1.0901792696000838,
+          1.065842393855099,
+          0.0,
+          1.3578247085992685,
+          1.0831663200539752,
+          1.043511357140565,
+          1.0944329802739583,
+          1.043252697102379
+        ],
+        [
+          1.1597930260626867,
+          1.091672809260389,
+          1.0656459805082596,
+          1.3578247085992685,
+          0.0,
+          1.0844188093715308,
+          1.0435169201107184,
+          1.095454115080102,
+          1.043257561760834
+        ],
+        [
+          1.1445102262324705,
+          1.0844635708512684,
+          1.0650321772158649,
+          1.0831663200539752,
+          1.0844188093715308,
+          0.0,
+          1.0434793328773802,
+          1.3707377076460427,
+          1.0432245952332868
+        ],
+        [
+          1.0438591177110097,
+          1.0444828441946303,
+          1.5615908088384145,
+          1.043511357140565,
+          1.0435169201107184,
+          1.0434793328773802,
+          0.0,
+          1.0435274104679875,
+          1.0454276825937774
+        ],
+        [
+          1.1704674202289993,
+          1.09773564868178,
+          1.0634401971492975,
+          1.0944329802739583,
+          1.095454115080102,
+          1.3707377076460427,
+          1.0435274104679875,
+          0.0,
+          1.0432662239425257
+        ],
+        [
+          1.043515171039698,
+          1.0438630200112935,
+          1.5631814727016953,
+          1.043252697102379,
+          1.043257561760834,
+          1.0432245952332868,
+          1.0454276825937774,
+          1.0432662239425257,
+          0.0
+        ]
+      ]
+    },
+    "country2": {
+      "rate": 5.503067035533255,
+      "alphabet": [
+        "",
+        "American Samoa",
+        "Brazil",
+        "Colombia",
+        "Dominican Republic",
+        "Ecuador",
+        "Honduras",
+        "Puerto Rico",
+        "?"
+      ],
+      "equilibrium_probabilities": [
+        0.11923754462491053,
+        0.12348055783871274,
+        0.12315986259595707,
+        0.14354681552896603,
+        0.12291592429485952,
+        0.1225625167735374,
+        0.12405724401823277,
+        0.12103953432482391
+      ],
+      "transition_matrix": [
+        [
+          0.0,
+          1.0695457768982566,
+          1.0979655434661684,
+          1.653819768755234,
+          1.0616054770800976,
+          1.06155256445818,
+          1.0614089255112509,
+          1.0609823632381314
+        ],
+        [
+          1.0695457768982566,
+          0.0,
+          1.1760403171819824,
+          1.0895099414691196,
+          1.1678244928817145,
+          1.170490204800477,
+          1.156302543509749,
+          1.1802075261784533
+        ],
+        [
+          1.0979655434661684,
+          1.1760403171819824,
+          0.0,
+          1.1498398963437466,
+          1.1042185610256487,
+          1.1056878483810533,
+          1.0985699168910539,
+          1.1116690208218443
+        ],
+        [
+          1.653819768755234,
+          1.0895099414691196,
+          1.1498398963437466,
+          0.0,
+          1.0701152079628697,
+          1.0701263268418797,
+          1.0693539863426793,
+          1.069542718382368
+        ],
+        [
+          1.0616054770800976,
+          1.1678244928817145,
+          1.1042185610256487,
+          1.0701152079628697,
+          0.0,
+          1.358014572167233,
+          1.0958748112661663,
+          1.1063973437654793
+        ],
+        [
+          1.06155256445818,
+          1.170490204800477,
+          1.1056878483810533,
+          1.0701263268418797,
+          1.358014572167233,
+          0.0,
+          1.097064383568393,
+          1.1072869594910162
+        ],
+        [
+          1.0614089255112509,
+          1.156302543509749,
+          1.0985699168910539,
+          1.0693539863426793,
+          1.0958748112661663,
+          1.097064383568393,
+          0.0,
+          1.3708550743714343
+        ],
+        [
+          1.0609823632381314,
+          1.1802075261784533,
+          1.1116690208218443,
+          1.069542718382368,
+          1.1063973437654793,
+          1.1072869594910162,
+          1.3708550743714343,
+          0.0
+        ]
+      ]
+    },
+    "country3": {
+      "rate": 4.375485696354637,
+      "alphabet": [
+        "American Samoa",
+        "Brazil",
+        "Colombia",
+        "Dominican Republic",
+        "Ecuador",
+        "Honduras",
+        "Puerto Rico",
+        "?"
+      ],
+      "equilibrium_probabilities": [
+        0.14229034387948933,
+        0.14192324058842096,
+        0.15124973439321474,
+        0.1414978556637531,
+        0.14102676281993973,
+        0.1430183061868462,
+        0.1389937564683359
+      ],
+      "transition_matrix": [
+        [
+          0.0,
+          1.1963938734758561,
+          1.1316468168408311,
+          1.1915938019090113,
+          1.1942865859701985,
+          1.1799528312510583,
+          1.2041135618193233
+        ],
+        [
+          1.1963938734758561,
+          0.0,
+          1.2237764801498972,
+          1.125592492531453,
+          1.1270080542923406,
+          1.1201295847093675,
+          1.1327635050916736
+        ],
+        [
+          1.1316468168408311,
+          1.2237764801498972,
+          0.0,
+          1.1023408764390963,
+          1.1020754154542047,
+          1.1017472603055678,
+          1.0996018226406084
+        ],
+        [
+          1.1915938019090113,
+          1.125592492531453,
+          1.1023408764390963,
+          0.0,
+          1.3876692031440656,
+          1.1188734623416414,
+          1.12947714682314
+        ],
+        [
+          1.1942865859701985,
+          1.1270080542923406,
+          1.1020754154542047,
+          1.3876692031440656,
+          0.0,
+          1.120071551369374,
+          1.1303733182036457
+        ],
+        [
+          1.1799528312510583,
+          1.1201295847093675,
+          1.1017472603055678,
+          1.1188734623416414,
+          1.120071551369374,
+          0.0,
+          1.4007968516020193
+        ],
+        [
+          1.2041135618193233,
+          1.1327635050916736,
+          1.0996018226406084,
+          1.12947714682314,
+          1.1303733182036457,
+          1.4007968516020193,
+          0.0
+        ]
+      ]
+    }
+  },
+  "nodes": {
+    "INTERNAL_ROOT": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 0.6484938150428639,
+        "Brazil": 0.1526558202235641,
+        "American Samoa": 0.07232509189489102,
+        "Puerto Rico": 0.03861699680558354,
+        "Ecuador": 0.030871484364943205,
+        "Dominican Republic": 0.029242929442402036,
+        "Honduras": 0.024330308077118105,
+        "Panama": 0.002320034479059885,
+        "Venezuela": 0.0011435196695742935
+      },
+      "country1_entropy": 1.20631160930644,
+      "country2": "Colombia",
+      "country2_confidence": {
+        "Colombia": 0.3846455595089134,
+        "": 0.21184915490821252,
+        "Brazil": 0.1737120816232754,
+        "American Samoa": 0.08452306591888571,
+        "Puerto Rico": 0.04557148656839829,
+        "Ecuador": 0.036423428059510425,
+        "Dominican Republic": 0.03451007803274197,
+        "Honduras": 0.02876514538006227
+      },
+      "country2_entropy": 1.688813955754481,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.6525179567852263,
+        "Brazil": 0.15241536104043465,
+        "American Samoa": 0.07210557001615298,
+        "Puerto Rico": 0.0385121492479106,
+        "Ecuador": 0.030843222093805456,
+        "Dominican Republic": 0.029232137219667317,
+        "Honduras": 0.02437360359680259
+      },
+      "country3_entropy": 1.1814129581399184,
+      "db": "genbank"
+    },
+    "INTERNAL_G": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 0.9949756768262518,
+        "Panama": 0.0025808120950063223
+      },
+      "country1_entropy": 0.03919071243088717,
+      "country2": "Colombia",
+      "country2_confidence": {
+        "Colombia": 0.5928768368572416,
+        "": 0.32836368819190737,
+        "Brazil": 0.03449341590288573,
+        "American Samoa": 0.016330589330242156,
+        "Puerto Rico": 0.008745597719165868,
+        "Ecuador": 0.007005336202507017,
+        "Dominican Republic": 0.006640714529600814,
+        "Honduras": 0.0055438212664496
+      },
+      "country2_entropy": 0.9972506712864888,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.999150946083679
+      },
+      "country3_entropy": 0.008134268189351338,
+      "db": "genbank"
+    },
+    "Colombia/2016/ZC204Se": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Colombia",
+      "country2_confidence": {
+        "Colombia": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "INTERNAL_F": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 0.9917871156861647,
+        "Panama": 0.005960740014932182,
+        "Venezuela": 0.001709567732752504
+      },
+      "country1_entropy": 0.05451490890066976,
+      "country2": "",
+      "country2_confidence": {
+        "": 0.7306452276624362,
+        "Colombia": 0.26920197108642263
+      },
+      "country2_entropy": 0.5841445491840835,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.999426754151378
+      },
+      "country3_entropy": 0.005721407594820844,
+      "db": "genbank"
+    },
+    "PAN/CDC_259359_V1_V3/2015": {
+      "country1": "Panama",
+      "country1_confidence": {
+        "Panama": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "",
+      "country2_confidence": {
+        "": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.9952546804735414,
+        "Brazil": 0.0010185081275905822
+      },
+      "country3_entropy": 0.03858582483839763,
+      "db": "genbank"
+    },
+    "INTERNAL_E": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 0.9933789078207228,
+        "Venezuela": 0.004767303875830553,
+        "Panama": 0.001705884114022454
+      },
+      "country1_entropy": 0.04449039260382477,
+      "country2": "",
+      "country2_confidence": {
+        "": 0.7302586388637379,
+        "Colombia": 0.26970110635681027
+      },
+      "country2_entropy": 0.5834584541643094,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.999709769863925
+      },
+      "country3_entropy": 0.003096351035752905,
+      "db": "genbank"
+    },
+    "COL/FLR_00008/2015": {
+      "country1": "Colombia",
+      "country1_confidence": {
+        "Colombia": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Colombia",
+      "country2_confidence": {
+        "Colombia": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "VEN/UF_1/2016": {
+      "country1": "Venezuela",
+      "country1_confidence": {
+        "Venezuela": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "",
+      "country2_confidence": {
+        "": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.9955362971833214
+      },
+      "country3_entropy": 0.03659021161506899,
+      "db": "genbank"
+    },
+    "INTERNAL_D": {
+      "country1": "Brazil",
+      "country1_confidence": {
+        "Brazil": 0.30496732051338127,
+        "Colombia": 0.3042893316009433,
+        "American Samoa": 0.14427797548904778,
+        "Puerto Rico": 0.07681875350591261,
+        "Ecuador": 0.06129767004883448,
+        "Dominican Republic": 0.05803435772418446,
+        "Honduras": 0.048190510273381636,
+        "Panama": 0.0013221982098692534
+      },
+      "country1_entropy": 1.6976390353951907,
+      "country2": "Brazil",
+      "country2_confidence": {
+        "Brazil": 0.31327222062830706,
+        "Colombia": 0.17711800519504642,
+        "American Samoa": 0.15265914100845332,
+        "": 0.09552071874800312,
+        "Puerto Rico": 0.08216098482640541,
+        "Ecuador": 0.06554867980138493,
+        "Dominican Republic": 0.062074721809953805,
+        "Honduras": 0.05164552798244582
+      },
+      "country2_entropy": 1.8909617644524817,
+      "country3": "Colombia",
+      "country3_confidence": {
+        "Colombia": 0.3070293245553107,
+        "Brazil": 0.30464269900580965,
+        "American Samoa": 0.14392502950410788,
+        "Puerto Rico": 0.07667821236800301,
+        "Ecuador": 0.061307069333577976,
+        "Dominican Republic": 0.058077926556684284,
+        "Honduras": 0.048339738676506594
+      },
+      "country3_entropy": 1.683454591815964,
+      "db": "genbank"
+    },
+    "BRA/2016/FC_6706": {
+      "country1": "Brazil",
+      "country1_confidence": {
+        "Brazil": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Brazil",
+      "country2_confidence": {
+        "Brazil": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Brazil",
+      "country3_confidence": {
+        "Brazil": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "INTERNAL_C": {
+      "country1": "American Samoa",
+      "country1_confidence": {
+        "American Samoa": 0.29032723579894665,
+        "Puerto Rico": 0.15773388683494657,
+        "Ecuador": 0.12584488918520217,
+        "Dominican Republic": 0.11914670485335459,
+        "Brazil": 0.10670310434428949,
+        "Colombia": 0.100259166576479,
+        "Honduras": 0.09897754746500119
+      },
+      "country1_entropy": 1.8706075796384185,
+      "country2": "American Samoa",
+      "country2_confidence": {
+        "American Samoa": 0.2925321879298007,
+        "Puerto Rico": 0.15990668455764642,
+        "Ecuador": 0.12758174045688428,
+        "Dominican Republic": 0.12082231047545207,
+        "Brazil": 0.11030387047517771,
+        "Honduras": 0.1005471288903877,
+        "Colombia": 0.057723572155401096,
+        "": 0.030582505059250063
+      },
+      "country2_entropy": 1.916171142865687,
+      "country3": "American Samoa",
+      "country3_confidence": {
+        "American Samoa": 0.2895857045050832,
+        "Puerto Rico": 0.15736338227081273,
+        "Ecuador": 0.12579213599338912,
+        "Dominican Republic": 0.11916632505759969,
+        "Brazil": 0.10691792839268191,
+        "Colombia": 0.10195243935199186,
+        "Honduras": 0.09922208442844177
+      },
+      "country3_entropy": 1.865218956705623,
+      "db": "genbank"
+    },
+    "ZKC2/2016": {
+      "country1": "American Samoa",
+      "country1_confidence": {
+        "American Samoa": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "American Samoa",
+      "country2_confidence": {
+        "American Samoa": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "American Samoa",
+      "country3_confidence": {
+        "American Samoa": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "INTERNAL_B": {
+      "country1": "Puerto Rico",
+      "country1_confidence": {
+        "Puerto Rico": 0.4285722518239783,
+        "Honduras": 0.274026463843532,
+        "American Samoa": 0.11850064039080963,
+        "Ecuador": 0.049720166629264165,
+        "Dominican Republic": 0.04705658710893393,
+        "Brazil": 0.04221486109828684,
+        "Colombia": 0.03908882486891711
+      },
+      "country1_entropy": 1.5303835938812882,
+      "country2": "Puerto Rico",
+      "country2_confidence": {
+        "Puerto Rico": 0.42831570989320716,
+        "Honduras": 0.27417780816874054,
+        "American Samoa": 0.12005750478695319,
+        "Ecuador": 0.05073608507963869,
+        "Dominican Republic": 0.04803259271735425,
+        "Brazil": 0.043957891578289235,
+        "Colombia": 0.022688359411532324,
+        "": 0.01203404836428462
+      },
+      "country2_entropy": 1.5459481143884526,
+      "country3": "Puerto Rico",
+      "country3_confidence": {
+        "Puerto Rico": 0.42729792546266265,
+        "Honduras": 0.27401751419328224,
+        "American Samoa": 0.11875075308630648,
+        "Ecuador": 0.04999182831225309,
+        "Dominican Republic": 0.04734317401677646,
+        "Brazil": 0.042545422488240885,
+        "Colombia": 0.04005338244047821
+      },
+      "country3_entropy": 1.5284587097316922,
+      "db": "genbank"
+    },
+    "HND/2016/HU_ME59": {
+      "country1": "Honduras",
+      "country1_confidence": {
+        "Honduras": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Honduras",
+      "country2_confidence": {
+        "Honduras": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Honduras",
+      "country3_confidence": {
+        "Honduras": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "PRVABC59": {
+      "country1": "Puerto Rico",
+      "country1_confidence": {
+        "Puerto Rico": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Puerto Rico",
+      "country2_confidence": {
+        "Puerto Rico": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Puerto Rico",
+      "country3_confidence": {
+        "Puerto Rico": 0.9999999999999999
+      },
+      "country3_entropy": -9.99866855976916e-13,
+      "db": "genbank"
+    },
+    "INTERNAL_A": {
+      "country1": "Ecuador",
+      "country1_confidence": {
+        "Ecuador": 0.34777625292827646,
+        "Dominican Republic": 0.32993245294025353,
+        "American Samoa": 0.12638364190262924,
+        "Puerto Rico": 0.06660100142619349,
+        "Brazil": 0.04504274432484779,
+        "Colombia": 0.04173748877099284,
+        "Honduras": 0.04164482932465939
+      },
+      "country1_entropy": 1.5864046439838515,
+      "country2": "Ecuador",
+      "country2_confidence": {
+        "Ecuador": 0.3476771668217777,
+        "Dominican Republic": 0.3298880449939034,
+        "American Samoa": 0.12799404060250744,
+        "Puerto Rico": 0.06792269983547713,
+        "Brazil": 0.04688431612927054,
+        "Honduras": 0.04257419708005998,
+        "Colombia": 0.02421475946391874,
+        "": 0.012844775073084897
+      },
+      "country2_entropy": 1.6028474707466005,
+      "country3": "Ecuador",
+      "country3_confidence": {
+        "Ecuador": 0.3470868086404729,
+        "Dominican Republic": 0.3293960951678906,
+        "American Samoa": 0.12660270148954092,
+        "Puerto Rico": 0.0668004885070422,
+        "Brazil": 0.045378991938755615,
+        "Colombia": 0.0427498500218072,
+        "Honduras": 0.04198506423449038
+      },
+      "country3_entropy": 1.5837072871682367,
+      "db": "genbank"
+    },
+    "EcEs062_16": {
+      "country1": "Ecuador",
+      "country1_confidence": {
+        "Ecuador": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Ecuador",
+      "country2_confidence": {
+        "Ecuador": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Ecuador",
+      "country3_confidence": {
+        "Ecuador": 1.0
+      },
+      "country3_entropy": -1.000088900581841e-12,
+      "db": "genbank"
+    },
+    "DOM/2016/BB_0183": {
+      "country1": "Dominican Republic",
+      "country1_confidence": {
+        "Dominican Republic": 1.0
+      },
+      "country1_entropy": -1.000088900581841e-12,
+      "country2": "Dominican Republic",
+      "country2_confidence": {
+        "Dominican Republic": 1.0
+      },
+      "country2_entropy": -1.000088900581841e-12,
+      "country3": "Dominican Republic",
+      "country3_confidence": {
+        "Dominican Republic": 0.9999999999999999
+      },
+      "country3_entropy": -9.99866855976916e-13,
+      "db": "genbank"
+    }
+  },
+  "generated_by": {
+    "program": "augur",
+    "version": "34.3.0"
+  }
+}
