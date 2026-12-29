@@ -3,6 +3,7 @@
 from augur.errors import AugurError
 from augur.reconstruct_sequences import load_alignments
 from collections import Counter
+import json
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -12,6 +13,12 @@ from ruamel.yaml import YAML, YAMLError
 
 
 JSON_FLOAT_PRECISION = 3
+
+def serialize_array(array):
+    return [
+        round(item, JSON_FLOAT_PRECISION)
+        for item in array.tolist()
+    ]
 
 
 def register_parser(parent_subparsers):
@@ -376,11 +383,6 @@ def run(args):
     except ModuleNotFoundError as e:
         raise AugurError("numpyro is required for fitting landscape models.") from e
 
-    try:
-        import orjson
-    except ModuleNotFoundError as e:
-        raise AugurError("orjson is required for fitting landscape models.") from e
-
     # Load data.
     alignments = load_alignments(args.alignments, args.gene_names)
     reference_alignments = load_alignments(args.reference_alignments, args.gene_names)
@@ -397,7 +399,7 @@ def run(args):
 
     if args.allowed_substitution_sites:
         with open(args.allowed_substitution_sites, "r", encoding="utf-8") as fh:
-            allowed_substitution_sites_map = orjson.loads(fh.read())
+            allowed_substitution_sites_map = json.load(fh)
 
         sites_allowed = {}
         total_sites_allowed = 0
@@ -619,30 +621,31 @@ def run(args):
         print("Saving model to JSON", flush=True)
         model_params = {
             "potency": {},
-            "bP_base": np.array(samples["bP_base"][-posterior_samples_to_save:]).round(JSON_FLOAT_PRECISION),
-            "bP_sigma": np.array(samples["bP_sigma"][-posterior_samples_to_save:]).round(JSON_FLOAT_PRECISION),
-            "sigma": np.array(samples["sigma"][-posterior_samples_to_save:]).round(JSON_FLOAT_PRECISION),
+            "bP_base": serialize_array(np.array(samples["bP_base"][-posterior_samples_to_save:])),
+            "bP_sigma": serialize_array(np.array(samples["bP_sigma"][-posterior_samples_to_save:])),
+            "sigma": serialize_array(np.array(samples["sigma"][-posterior_samples_to_save:])),
         }
 
         if "bE_base" in samples:
-            model_params["bE_base"] = np.array(samples["bE_base"][-posterior_samples_to_save:]).round(JSON_FLOAT_PRECISION)
+            model_params["bE_base"] = serialize_array(np.array(samples["bE_base"][-posterior_samples_to_save:]))
 
         # Store potency values nested by reference virus and then serum id.
         print("Saving potency values to JSON", flush=True)
         for index in range(len(serum_values)):
             serum_id = serum_values[index]
 
-            model_params["potency"][serum_id] = np.array(
-                samples["bP"][-posterior_samples_to_save:, index]
-            ).round(JSON_FLOAT_PRECISION)
-
+            model_params["potency"][serum_id] = serialize_array(
+                np.array(
+                    samples["bP"][-posterior_samples_to_save:, index]
+                )
+            )
 
         if model_config.get("hierarchical"):
             print("Saving serum-specific substitution values to JSON", flush=True)
 
-            model_params["bS_sigma"] = np.array(samples["bS_sigma"][-posterior_samples_to_save:]).round(JSON_FLOAT_PRECISION)
+            model_params["bS_sigma"] = serialize_array(np.array(samples["bS_sigma"][-posterior_samples_to_save:]))
             model_params["substitution"] = {
-                substitution_values[index]: np.array(samples["bS_base"][-posterior_samples_to_save:, index]).round(JSON_FLOAT_PRECISION)
+                substitution_values[index]: serialize_array(np.array(samples["bS_base"][-posterior_samples_to_save:, index]))
                 for index in range(len(substitution_values))
             }
             model_params["serum_group"] = args.group_effects_by
@@ -650,24 +653,22 @@ def run(args):
 
             for serum_index, serum_group_id in enumerate(serum_group_values):
                 model_params["serum_substitution"][str(serum_group_id)] = {
-                    substitution_values[sub_index]: np.array(samples["bS"][-posterior_samples_to_save:, serum_index, sub_index]).round(JSON_FLOAT_PRECISION)
+                    substitution_values[sub_index]: serialize_array(np.array(samples["bS"][-posterior_samples_to_save:, serum_index, sub_index]))
                     for sub_index in range(len(substitution_values))
                 }
         else:
             print("Saving substitution values to JSON", flush=True)
 
             model_params["substitution"] = {
-                substitution_values[index]: np.array(samples["bS"][-posterior_samples_to_save:, index]).round(JSON_FLOAT_PRECISION)
+                substitution_values[index]: serialize_array(np.array(samples["bS"][-posterior_samples_to_save:, index]))
                 for index in range(len(substitution_values))
             }
 
         print("Writing model to JSON file", flush=True)
         with open(args.output_model, "w", encoding="utf-8") as oh:
-            oh.write(
-                orjson.dumps(
-                    model_params,
-                    option=orjson.OPT_SERIALIZE_NUMPY
-                ).decode("utf-8")
+            json.dump(
+                model_params,
+                oh,
             )
 
     # Save serum-specific potencies.
