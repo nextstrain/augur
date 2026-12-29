@@ -2,8 +2,8 @@ from pathlib    import Path
 import setuptools
 import sys
 
-py_min_version = (3, 10)  # minimal supported python version
-since_augur_version = (33, 0)  # py_min_version is required since this augur version
+py_min_version = (3, 13)  # minimal supported python version
+since_augur_version = (34, 0)  # py_min_version is required since this augur version
 
 if sys.version_info < py_min_version:
     error = """
@@ -60,11 +60,11 @@ setuptools.setup(
         "isodate >=0.6,<0.8",
         # Sync this with 'types-jsonschema' dev dependency
         "jsonschema >=4.18.0, ==4.*",
-        "networkx >= 2.5, <4",
-        "numpy >=1, <3",
+        "networkx >= 3.5, <4",
+        "numpy >=2.3, <3",
         "packaging >=19.2",
         # Sync this with 'pandas-stubs' dev dependency
-        "pandas >=1.4.0, <3",
+        "pandas >=2.3.0, <3",
         "phylo-treetime >=0.11.2, <0.13",
         "pyfastx >=1.0.0, <3.0",
         "python_calamine >=0.2.0",
@@ -82,7 +82,7 @@ setuptools.setup(
             "freezegun >=0.3.15",
             "mypy >=1.18.1",
             "nextstrain-sphinx-theme >=2022.5",
-            "pandas-stubs >=1.4.0, <3",
+            "pandas-stubs >=2.3.0, <3",
             "pylint >=1.7.6",
             "pytest >=5.4.1",
             "pytest-cov >=2.8.1",
@@ -115,11 +115,9 @@ setuptools.setup(
 
         # Python 3 only
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
     ],
     # Install an "augur" program which calls augur.__main__.main()
     #   https://setuptools.readthedocs.io/en/latest/setuptools.html#automatic-script-creation

@@ -18,7 +18,7 @@ Test titer landscape fit with titers and alignment.
   >   --output-model full_model.json \
   >   --output-serum-potencies serum_potencies.parquet \
   >   --output-substitutions substitutions.parquet \
-  >   --output-serum-substitutions serum_substitutions.parquet
+  >   --output-serum-substitutions serum_substitutions.parquet &> /dev/null
   $ jq 'keys' full_model.json
   [
     "bP_base",

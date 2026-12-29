@@ -47,15 +47,10 @@ jobs:
           # of Biopython¹ and Numpy²
           # ¹ <https://github.com/biopython/biopython/blob/master/NEWS.rst>
           # ² <https://numpy.org/doc/stable/release>
-          - { conda-args: 'python=3.10', pip-args: 'biopython==1.80 numpy==1.21.3' }
-          - { conda-args: 'python=3.11', pip-args: 'biopython==1.80 numpy==1.23.4' }  # numpy 1.23.2-3 did not declare support in conda
-          - { conda-args: 'python=3.12', pip-args: 'biopython==1.82 numpy==1.26.0' }
-          - { conda-args: 'python=3.13', pip-args: 'biopython==1.85 numpy==2.1.0'  }
+          - { conda-args: 'python=3.13', pip-args: 'biopython==1.85 numpy==2.3.0'  }
           - { conda-args: 'python=3.14', pip-args: 'biopython==1.86 numpy==2.3.2'  }
           # Latest versions of Biopython and Numpy
           - { conda-args: 'python=3.14', pip-args: 'biopython numpy'               }
-          # Latest Biopython with Numpy v1
-          - { conda-args: 'python=3.12', pip-args: 'biopython numpy==1.*'          }
           # Earlier SQLite versions
           - { conda-args: 'sqlite=3.39.0', pip-args: '' }
           - { conda-args: 'sqlite=3.53.0', pip-args: '' }
@@ -94,7 +89,7 @@ jobs:
     # ¹ <https://github.com/nextstrain/augur/pull/968>
     # ² <https://github.com/nextstrain/augur/pull/1861>
     - name: Set coverage environment variables
-      if: contains(matrix.conda-args, 'python=3.10')
+      if: contains(matrix.conda-args, 'python=3.13')
       run: |
         coverage_id="$(printf '%s' "${{ matrix.conda-args }}|${{ matrix.pip-args }}" | sha256sum | cut -d' ' -f1)"
         echo "COVERAGE_FILE=${{ github.workspace }}/.coverage@${coverage_id}" >> "$GITHUB_ENV"
@@ -374,7 +369,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           # This should match the python version in .readthedocs.yml
-          python-version: '3.11'
+          python-version: '3.13'
 
       - run: pip install .[dev]
 
@@ -424,7 +419,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.13'
       - name: Set Nextstrain bot as git user
         run: |
           git config --global user.email "hello@nextstrain.org"
