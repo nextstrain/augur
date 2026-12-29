@@ -137,7 +137,7 @@ def run(args):
                     if not args.quiet:
                         print(f"Using group-level effect for {serum_group}")
 
-                    titer = np.array([
+                    titer = np.zeros(posterior_samples) + np.array([
                         np.array(model["serum_substitution"][serum_group][sub])
                         for sub in substitutions
                         if sub in model["serum_substitution"][serum_group]
@@ -159,9 +159,6 @@ def run(args):
                     )
 
                 sampled_titer = sampled_titer.round(args.float_precision)
-
-                if isinstance(sampled_titer, float) and sampled_titer == 0.0:
-                    sampled_titer = np.zeros(posterior_samples)
 
                 for posterior_sample_id in range(posterior_samples - max_posterior_samples, posterior_samples):
                     record["posterior_sample_id"] = posterior_sample_id

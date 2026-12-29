@@ -84,7 +84,7 @@ jobs:
         environment-name: augur
 
     # Install the local version of Augur and Python dependencies.
-    - run: pip install .[dev] ${{ matrix.pip-args }}
+    - run: pip install .[dev,titers] ${{ matrix.pip-args }}
     - run: pip list
     - run: micromamba list
 

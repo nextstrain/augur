@@ -378,9 +378,7 @@ def run(args):
         raise AugurError("jax is required for fitting landscape models.") from e
 
     try:
-        import numpyro
-        from numpyro.diagnostics import hpdi, summary
-        import numpyro.distributions as dist
+        from numpyro.diagnostics import hpdi
         from numpyro.infer import init_to_value, MCMC, NUTS
     except ModuleNotFoundError as e:
         raise AugurError("numpyro is required for fitting landscape models.") from e
