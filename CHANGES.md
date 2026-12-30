@@ -2,6 +2,11 @@
 
 ## __NEXT__
 
+### Major changes
+
+* traits: Exit with an error if any of the `--columns` are not present in the metadata. Previously such columns were silently skipped, with `null` values written for every node. @jameshadfield
+* traits: Tips with an empty value (an empty string, or a value consisting only of whitespace) are now excluded from the reconstruction entirely: they contribute nothing to the inference and keep their empty value rather than having a state inferred for them. This matches what the documentation has always described. Internal nodes where every descendant tip is empty are left empty too, as any state inferred for them would come entirely from outside the clade. Previously an empty string was treated as a valid state, which meant it was part of the model's alphabet and could be inferred for internal nodes. Reconstructions on metadata containing empty values will change, including for tips and internal nodes which have values of their own. Use `?` (or omit the strain from the metadata) for values which should be inferred. @jameshadfield
+
 ### Features
 
 * curate: Report the file and line when a metadata field is too large, and explain how to increase the limit with `AUGUR_FIELD_SIZE_LIMIT`. [#2070][] @bencoopertx
