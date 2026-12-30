@@ -6,7 +6,7 @@ The input dataset can consist of a metadata file, a sequences file, or both.
 See documentation page for details on configuration.
 """
 
-from __future__ import annotations # can be removed once python 3.11 is our minimum
+from __future__ import annotations # can be removed once python 3.14 is our minimum
 import argparse
 import os
 import subprocess
