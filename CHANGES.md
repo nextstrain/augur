@@ -2,6 +2,9 @@
 
 ## __NEXT__
 
+
+## 35.0.0 (30 December 2026)
+
 ### Major Changes
 
 * Update dependencies to follow [Scientific Python's SPEC 0 policy](https://scientific-python.org/specs/spec-0000/) which includes setting the minimum Python version to 3.13 and setting minimum versions for other packages in the Scientific Python ecosystem accordingly. [#2093][] @huddlej, @victorlin

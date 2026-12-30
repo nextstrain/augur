@@ -1,4 +1,4 @@
-__version__ = '34.3.0'
+__version__ = '35.0.0'
 
 
 def is_augur_version_compatible(version):
