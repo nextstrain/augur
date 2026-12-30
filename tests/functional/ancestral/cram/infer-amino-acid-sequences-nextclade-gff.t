@@ -22,7 +22,7 @@ are joined into a single feature, and CDS C is on the minus strand.
   >  &> /dev/null
 
   $ python3 "$TESTDIR/../../../../scripts/diff_jsons.py" \
-  >   --exclude-regex-paths "\['seqid'\]" -- \
+  >   --exclude-regex-paths "\['seqid'\]" "root\['generated_by'\]" -- \
   >   "$DATA/nt_muts.json" \
   >   ancestral_mutations.json
   {}

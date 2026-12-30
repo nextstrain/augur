@@ -20,7 +20,7 @@ with --use-nextclade-gff-style.
   >  &> /dev/null
 
   $ python3 "$SCRIPTS/diff_jsons.py" \
-  >   --exclude-regex-paths "\['seqid'\]" -- \
+  >   --exclude-regex-paths "\['seqid'\]" "root\['generated_by'\]" -- \
   >   "$DATASET/nt_muts.json" \
   >   ancestral_mutations.json
   {}
