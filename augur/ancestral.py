@@ -44,8 +44,7 @@ from treetime.vcf_utils import read_vcf, write_vcf
 from collections import defaultdict
 from .argparse_ import add_validation_arguments
 from .util_support.node_data_file import NodeDataObject
-from typing import cast, Any, Callable, TypedDict
-from typing_extensions import NotRequired
+from typing import cast, Any, Callable, NotRequired, TypedDict
 from math import floor
 from dataclasses import dataclass
 
