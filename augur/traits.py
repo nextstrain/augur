@@ -12,6 +12,16 @@ from .io.metadata import DEFAULT_DELIMITERS, DEFAULT_ID_COLUMNS, InvalidDelimite
 from .utils import write_augur_json, get_json_name
 TINY = 1e-12
 
+# Cross-validation settings. These are not exposed on the command line: the
+# number of folds is the only knob we offer.
+CROSS_VALIDATION_TOP_K = 3
+CROSS_VALIDATION_SEED = 0
+# Confidence distributions only record states with a probability over 0.001 (see
+# `mugration_inference`), so a true state missing from the distribution was
+# assigned *at most* that much. We floor it an order of magnitude lower rather
+# than at zero, which would make the log-loss infinite.
+LOG_LOSS_FLOOR = 1e-4
+
 def mugration_inference(tree=None, seq_meta=None, field='country', confidence=True,
                         missing='?', sampling_bias_correction=None, weights=None):
     """
@@ -116,6 +126,183 @@ def is_empty(value):
     Values consisting entirely of whitespace are considered empty.
     """
     return str(value).strip() == ""
+
+
+def _stratified_folds(states, folds, seed=CROSS_VALIDATION_SEED):
+    """
+    Partition tip names into *folds* disjoint folds, stratified by state so that each
+    fold reflects the overall distribution of states as closely as the counts allow.
+
+    Parameters
+    ----------
+    states : dict
+        mapping of tip name to its known state
+    folds : int
+        number of folds to partition into
+    seed : int, optional
+        seed for the (otherwise deterministic) shuffling within each state
+
+    Returns
+    -------
+    list of set
+        the tip names in each fold. A state with fewer members than there are folds
+        will not be represented in every fold.
+    """
+    by_state = defaultdict(list)
+    for name in sorted(states): # sorted for reproducibility
+        by_state[states[name]].append(name)
+
+    rng = np.random.default_rng(seed)
+    partition = [set() for _ in range(folds)]
+
+    # Deal each state's tips round-robin across the folds, in a random order so that
+    # folds aren't correlated with the order of the metadata file. The cursor runs
+    # across states rather than restarting at fold 0 for each, so that states with
+    # fewer members than there are folds (in the limit, a state with a single tip)
+    # are spread between folds instead of piling up in the first one. Commoner states
+    # are dealt first, so the folds they balance aren't skewed by the rarer ones.
+    cursor = 0
+    for state in sorted(by_state, key=lambda state: (-len(by_state[state]), state)):
+        names = by_state[state]
+        for index in rng.permutation(len(names)):
+            partition[cursor % folds].add(names[index])
+            cursor += 1
+
+    return partition
+
+
+def cross_validate(tree, seq_meta, field, folds, missing='?',
+                   sampling_bias_correction=None, weights=None):
+    """
+    Assess how well the discrete trait reconstruction predicts states it has not seen.
+
+    Tips with a known state (i.e. neither empty nor *missing*) are partitioned into
+    *folds* stratified folds. Each fold in turn is masked -- its tips are given the
+    *missing* character -- and the reconstruction is re-run over the whole tree with
+    the same model settings, so that the model's prediction for each held-out tip can
+    be compared against its known state. Every known tip is therefore held out, and
+    scored, exactly once. Tips which are genuinely missing or empty in the input are
+    never masked and never scored.
+
+    Note that this runs the reconstruction *folds* additional times for this field.
+
+    Masking a state's only known tip removes that state from the model's alphabet, so
+    such a tip can never be predicted correctly however good the model is. These are
+    counted in the summary ("tips_with_state_absent_from_model") and flagged per tip
+    ("true_state_known_elsewhere"), as they place a hard ceiling on the accuracy and
+    should generally be excluded before reading too much into it.
+
+    Parameters
+    ----------
+    tree : str
+        name of tree file
+    seq_meta : pandas.DataFrame
+        meta data associated with sequences
+    field : str
+        meta data field to cross-validate
+    folds : int
+        number of folds to partition the known tips into
+    missing : str, optional
+        character that is to be interpreted as missing data, default='?'
+    sampling_bias_correction : float, optional
+        passed through to the reconstruction, as for the unmasked inference
+    weights : numpy.ndarray, optional
+        passed through to the reconstruction, as for the unmasked inference
+
+    Returns
+    -------
+    dict or None
+        summary metrics and per-tip results, or None if there was not enough known
+        data to cross-validate
+    """
+    import pandas as pd
+    from Bio import Phylo
+
+    tips = {n.name for n in Phylo.read(tree, 'newick').get_terminals()}
+    known = {
+        name: value
+        for name, value in seq_meta[field].items()
+        if name in tips and not is_empty(value) and value != missing
+    }
+
+    if len(set(known.values())) < 2:
+        print(f"WARNING: skipping cross-validation of {field!r}: fewer than two distinct "
+              "states are known, so there is nothing to predict.", file=sys.stderr)
+        return None
+    if len(known) < folds:
+        print(f"WARNING: skipping cross-validation of {field!r}: only {len(known)} tips have "
+              f"a known state, which is fewer than the {folds} requested folds.", file=sys.stderr)
+        return None
+
+    results = []
+    for fold, held_out in enumerate(_stratified_folds(known, folds)):
+        if not held_out: # possible if there are fewer known tips than folds*states
+            continue
+        print(f"Cross-validating {field!r}: fold {fold+1} of {folds}, "
+              f"masking {len(held_out)} of {len(known)} known tips.", file=sys.stdout)
+
+        # Mask this fold by replacing its states with the missing character. Only the
+        # column under test is needed, and a single-column frame keeps the (row-wise)
+        # iteration in `mugration_inference` cheap.
+        masked = pd.DataFrame({field: seq_meta[field]})
+        masked.loc[sorted(held_out), field] = missing
+
+        # Confidence is always requested: the predicted distribution is what we score
+        # against, irrespective of whether the user asked for it in the node data.
+        T, _, _ = mugration_inference(tree=tree, seq_meta=masked, field=field, confidence=True,
+                                      missing=missing, weights=weights,
+                                      sampling_bias_correction=sampling_bias_correction)
+
+        # States still known to the model once this fold is masked. A held-out tip
+        # whose state isn't among them cannot possibly be predicted correctly, since
+        # that state is absent from the model's alphabet entirely.
+        observed = {known[name] for name in known if name not in held_out}
+
+        predicted_nodes = {n.name: n for n in T.get_terminals() if n.name in held_out}
+        for name in sorted(held_out):
+            node = predicted_nodes[name]
+            truth = known[name]
+
+            predicted = getattr(node, field, None)
+            if predicted is None or is_empty(predicted):
+                # Nothing was reconstructed for this tip, e.g. because masking left
+                # the entire tree without usable states.
+                predicted = None
+
+            distribution = getattr(node, f"{field}_confidence", None)
+            if not distribution:
+                # No distribution is recorded when the reconstruction short-circuits
+                # (zero or one state); fall back to the point estimate.
+                distribution = {} if predicted is None else {predicted: 1.0}
+            ranked = sorted(distribution.items(), key=lambda state: state[1], reverse=True)
+
+            results.append({
+                "name": name,
+                "fold": fold,
+                "true_state": truth,
+                "predicted_state": predicted,
+                "top_1": predicted == truth,
+                "in_top_k": truth in [state for state, _ in ranked[:CROSS_VALIDATION_TOP_K]],
+                "probability_true_state": float(distribution.get(truth, 0.0)),
+                "true_state_known_elsewhere": truth in observed,
+            })
+
+    scored = len(results)
+    log_loss = [-np.log(max(tip["probability_true_state"], LOG_LOSS_FLOOR)) for tip in results]
+
+    return {
+        "folds": folds,
+        "top_k": CROSS_VALIDATION_TOP_K,
+        "log_loss_floor": LOG_LOSS_FLOOR,
+        "tips_scored": scored,
+        "top_1_accuracy": sum(tip["top_1"] for tip in results)/scored,
+        "top_k_accuracy": sum(tip["in_top_k"] for tip in results)/scored,
+        "mean_log_loss": float(np.mean(log_loss)),
+        "predicted_missing": sum(tip["predicted_state"] is None for tip in results),
+        "tips_with_state_absent_from_model":
+            sum(not tip["true_state_known_elsewhere"] for tip in results),
+        "tips": results,
+    }
 
 
 def _set_empty_states(tree, field, unreconstructed, confidence):
@@ -254,6 +441,14 @@ def register_parser(parent_subparsers):
                              ' roughly the (1-sum_i p_i^2)/(1-sum_i t_i^2), where p_i'
                              ' are the equilibrium frequencies and t_i are apparent ones.'
                              '(or rather the time spent in a particular state on the tree)')
+    parser.add_argument('--cross-validation', type=int, metavar="FOLDS",
+                        help='Assess how well the reconstruction predicts states it has not seen.'
+                             ' Tips with a known state are partitioned into FOLDS stratified folds;'
+                             ' each fold in turn is masked as missing and the reconstruction re-run,'
+                             ' so that every known tip is predicted, and scored, exactly once.'
+                             ' Results are written alongside --output-node-data as a separate'
+                             ' *_cross_validation.json and never affect the reconstruction itself.'
+                             ' Note this runs the reconstruction FOLDS additional times per column.')
     parser.add_argument('--output-node-data', type=str, help='name of JSON file to save trait inferences to')
     parser.epilog = "Note that missing data must be represented by a '?' character which will be inferred. " \
                     "Empty values (including whitespace-only values) are excluded from the reconstruction entirely and are not inferred. " \
@@ -285,6 +480,11 @@ def run(args):
                 f"Valid delimiters are: {args.metadata_delimiters!r}. "
                 "This can be changed with --metadata-delimiters."
             )
+
+    if args.cross_validation is not None and args.cross_validation < 2:
+        raise AugurError(
+            f"--cross-validation must be 2 or more folds, but {args.cross_validation} was requested."
+        )
 
     missing_columns = [column for column in args.columns if column not in traits.columns]
     if missing_columns:
@@ -323,6 +523,7 @@ def run(args):
     mugration_states = defaultdict(dict)
     branch_states = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     models = defaultdict(dict)
+    cross_validation = {}
     out_prefix = '.'.join(args.output_node_data.split('.')[:-1])
 
     from treetime import version as treetime_version
@@ -370,6 +571,20 @@ def run(args):
                 ofile.write('\n\n')
 
                 ofile.write(str(gtr))
+
+        if args.cross_validation:
+            # Run after the real inference above so that it can't perturb it.
+            metrics = cross_validate(tree=tree_fname, seq_meta=traits, field=column,
+                                     folds=args.cross_validation,
+                                     sampling_bias_correction=args.sampling_bias_correction,
+                                     weights=weight_dict[column])
+            if metrics is not None:
+                cross_validation[column] = metrics
+
+    if args.cross_validation:
+        cross_validation_name = out_prefix+'_cross_validation.json'
+        write_augur_json(OrderedDict([["columns", cross_validation]]), cross_validation_name)
+        print("cross-validation results written to", cross_validation_name, file=sys.stdout)
 
     out_name = get_json_name(args, out_prefix+'_traits.json')
     json_data = OrderedDict([["models", models], ["nodes", mugration_states]])
