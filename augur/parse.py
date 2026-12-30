@@ -4,6 +4,7 @@ Parse delimited fields from FASTA sequence names into a TSV and FASTA file.
 import Bio.SeqRecord
 import pandas as pd
 import sys
+from pandas._libs.tslibs import parsing
 from typing import Dict, Sequence, Tuple
 
 from .argparse_ import ExtendOverwriteDefault
@@ -34,22 +35,7 @@ def fix_dates(d: str, dayfirst: bool = True) -> str:
     On failure to parse the date, the function will return the input.
     '''
     try:
-        try:
-            # pandas <= 2.1
-            from pandas.core.tools.datetimes import parsing  # type: ignore[attr-defined, import-not-found]
-        except ImportError:
-            # pandas >= 2.2
-            from pandas._libs.tslibs import parsing
-        try:
-            # pandas 2.x
-            results = parsing.parse_datetime_string_with_reso(d, dayfirst=dayfirst)
-        except AttributeError:
-            # pandas 1.x
-            results = parsing.parse_time_string(d, dayfirst=dayfirst)  # type: ignore[attr-defined]
-        if len(results) == 2:
-            dto, res = results
-        else:
-            dto, _, res = results
+        dto, res = parsing.parse_datetime_string_with_reso(d, dayfirst=dayfirst)  # type: ignore[attr-defined]
 
         if res == 'year':
             return "%d-XX-XX"%dto.year
