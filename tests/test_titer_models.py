@@ -1,5 +1,5 @@
 from augur.reconstruct_sequences import load_alignments
-from augur.titer_model import TiterCollection, TreeModel, SubstitutionModel
+from augur.titers.titer_model import TiterCollection, TreeModel, SubstitutionModel
 from augur.utils import read_tree
 
 

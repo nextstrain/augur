@@ -2,8 +2,13 @@
 
 ## __NEXT__
 
+### Major Changes
+
+* Update dependencies to follow [Scientific Python's SPEC 0 policy](https://scientific-python.org/specs/spec-0000/) which includes setting the minimum Python version to 3.13 and setting minimum versions for other packages in the Scientific Python ecosystem accordingly. [#2093][] @huddlej, @victorlin
+
 ### Features
 
+* titers: Add new `landscape` subcommands to support fitting titer models to human neutralization titers, predicting titers from an existing model, and annotating trees with antigenic advance from an existing model. [#2093][] @huddlej
 * curate: Report the file and line when a metadata field is too large, and explain how to increase the limit with `AUGUR_FIELD_SIZE_LIMIT`. [#2070][] @bencoopertx
 
 ### Bug fixes
@@ -14,6 +19,7 @@
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
 [#2070]: https://github.com/nextstrain/augur/pull/2070
+[#2093]: https://github.com/nextstrain/augur/pull/2093
 
 ## 34.3.0 (26 October 2026)
 

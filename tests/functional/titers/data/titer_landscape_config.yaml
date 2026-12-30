@@ -1,0 +1,13 @@
+hierarchical: true
+prior_predictive_samples: 100
+
+mcmc:
+    num_warmup: 500
+    num_samples: 500
+    num_chains: 1
+    progress_bar: false
+
+nuts:
+    target_accept_prob: 0.96
+
+posterior_samples_to_save: 100

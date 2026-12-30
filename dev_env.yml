@@ -12,7 +12,7 @@ channels:
 # Version constraints should mirror the Biopython recipe.
 # <https://github.com/bioconda/bioconda-recipes/blob/-/recipes/augur/meta.yaml>
 dependencies:
-  - conda-forge::python >=3.10
+  - conda-forge::python >=3.13
   - conda-forge::pip
 
   # Augur's non-Python dependencies
@@ -23,6 +23,7 @@ dependencies:
   - vcftools
   - seqkit
   - conda-forge::sqlite >=3.39,<4
+  - pandas
 
   # Tools used in tests
   - conda-forge::jq

@@ -19,6 +19,7 @@ Subpackages
    augur.import_
    augur.io
    augur.measurements
+   augur.titers
    augur.util_support
 
 Submodules
@@ -51,8 +52,6 @@ Submodules
    augur.refine
    augur.sequence_traits
    augur.subsample
-   augur.titer_model
-   augur.titers
    augur.traits
    augur.translate
    augur.tree
