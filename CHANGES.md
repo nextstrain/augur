@@ -5,6 +5,10 @@
 ### Major Changes
 
 * Update dependencies to follow [Scientific Python's SPEC 0 policy](https://scientific-python.org/specs/spec-0000/) which includes setting the minimum Python version to 3.13 and setting minimum versions for other packages in the Scientific Python ecosystem accordingly. [#2093][] @huddlej, @victorlin
+* subsample: Removed the `--search-paths` option. Search paths should be configured through the `AUGUR_SEARCH_PATHS` environment variable. [#2053][] @victorlin
+* subsample: Removed the `--config-section` option. It was initially added for use in Snakemake workflows, but we now prefer a more robust approach. See the [Filtering and Subsampling guide][] for details. [#2053][] @victorlin
+
+[Filtering and Subsampling guide]: https://docs.nextstrain.org/en/latest/guides/bioinformatics/filtering-and-subsampling.html#within-snakemake-workflow-config
 
 ### Features
 
@@ -20,6 +24,7 @@
 
 [#1757]: https://github.com/nextstrain/augur/issues/1757
 [#1906]: https://github.com/nextstrain/augur/issues/1906
+[#2053]: https://github.com/nextstrain/augur/pull/2053
 [#2070]: https://github.com/nextstrain/augur/pull/2070
 [#2092]: https://github.com/nextstrain/augur/pull/2092
 [#2093]: https://github.com/nextstrain/augur/pull/2093
