@@ -9,6 +9,7 @@
 
 ### Features
 
+* traits: Added `--cross-validation FOLDS`, which assesses how well the reconstruction predicts states it has not seen. Tips with a known state are partitioned into stratified folds and each fold in turn is masked as missing and re-reconstructed, so that every known tip is predicted, and scored, exactly once. Top-1 accuracy, top-3 accuracy, mean log-loss and per-tip results are written to a separate `*_cross_validation.json`; the reconstruction itself is unchanged. @jameshadfield
 * curate: Report the file and line when a metadata field is too large, and explain how to increase the limit with `AUGUR_FIELD_SIZE_LIMIT`. [#2070][] @bencoopertx
 
 ### Bug fixes

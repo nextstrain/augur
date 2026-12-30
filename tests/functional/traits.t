@@ -162,3 +162,94 @@ All values of '?' is no information, so 'null' is exported
 
   $ jq -r '[.nodes[].questions] | unique[]' traits-questions.json
   null
+
+------------------------------ CROSS VALIDATION ------------------------------
+
+Cross-validation partitions the tips with a known state into k stratified folds,
+masks each fold in turn as missing data, and scores the resulting predictions
+against the states we actually know. The 'region' column is used here as the
+'country*' columns mostly have a single tip per country, which makes for a
+degenerate test (see 'tips_with_state_absent_from_model' below).
+
+  $ ${AUGUR} traits \
+  >  --metadata "$TESTDIR/traits/metadata.tsv" \
+  >  --tree "$TESTDIR/traits/tree.nwk" \
+  >  --columns region \
+  >  --confidence \
+  >  --cross-validation 3 \
+  >  --output-node-data "traits-cv.json" > /dev/null
+
+Results are written to a separate file, not to the node data.
+
+  $ test -f traits-cv_cross_validation.json
+
+Every tip with a known state is held out, and therefore scored, exactly once.
+The folds are stratified, so they are as near equal in size as the counts allow.
+
+  $ jq -c '.columns.region | {folds, top_k, tips_scored, predicted_missing, tips_with_state_absent_from_model}' traits-cv_cross_validation.json
+  {"folds":3,"top_k":3,"tips_scored":10,"predicted_missing":0,"tips_with_state_absent_from_model":1}
+
+  $ jq -c '[.columns.region.tips[].fold] | group_by(.) | map(length)' traits-cv_cross_validation.json
+  [4,3,3]
+
+  $ jq -r '.columns.region.tips[].name' traits-cv_cross_validation.json | sort | uniq -d
+
+'ZKC2/2016' is the only tip from Oceania, so masking it removes that state from
+the model entirely and it cannot possibly be predicted.
+
+  $ jq -c '.columns.region.tips[] | select(.true_state_known_elsewhere | not) | {name, true_state, probability_true_state}' traits-cv_cross_validation.json
+  {"name":"ZKC2/2016","true_state":"Oceania","probability_true_state":0.0}
+
+Tips within the well-sampled South American clade are recovered confidently.
+
+  $ jq -c '.columns.region.tips[] | select(.name == "VEN/UF_1/2016")' traits-cv_cross_validation.json
+  {"name":"VEN/UF_1/2016","fold":1,"true_state":"South America","predicted_state":"South America","top_1":true,"in_top_k":true,"probability_true_state":0.98*,"true_state_known_elsewhere":true} (glob)
+
+Aggregate metrics summarise the above.
+
+  $ jq -c '.columns.region | {top_1_accuracy, top_k_accuracy}' traits-cv_cross_validation.json
+  {"top_1_accuracy":0.3,"top_k_accuracy":0.7}
+
+  $ jq -c '.columns.region.mean_log_loss > 0' traits-cv_cross_validation.json
+  true
+
+Cross-validation does not change the reconstruction itself: the node data is
+identical with and without it.
+
+  $ ${AUGUR} traits \
+  >  --metadata "$TESTDIR/traits/metadata.tsv" \
+  >  --tree "$TESTDIR/traits/tree.nwk" \
+  >  --columns region \
+  >  --confidence \
+  >  --output-node-data "traits-no-cv.json" > /dev/null
+
+  $ python3 "$TESTDIR/../../scripts/diff_jsons.py" "traits-no-cv.json" "traits-cv.json"
+  {}
+
+Columns where fewer than two states are known cannot be cross-validated, and are
+skipped with a warning rather than being an error.
+
+  $ ${AUGUR} traits \
+  >  --metadata "$TESTDIR/traits/metadata.tsv" \
+  >  --tree "$TESTDIR/traits/tree.nwk" \
+  >  --columns db questions \
+  >  --cross-validation 2 \
+  >  --output-node-data "traits-cv-skipped.json" > /dev/null
+  WARNING: only one state found for discrete state reconstruction: ['genbank']
+  WARNING: skipping cross-validation of 'db': fewer than two distinct states are known, so there is nothing to predict.
+  WARNING: no states found for discrete state reconstruction.
+  WARNING: skipping cross-validation of 'questions': fewer than two distinct states are known, so there is nothing to predict.
+
+  $ jq -c '.columns' traits-cv-skipped_cross_validation.json
+  {}
+
+Fewer than two folds is an error.
+
+  $ ${AUGUR} traits \
+  >  --metadata "$TESTDIR/traits/metadata.tsv" \
+  >  --tree "$TESTDIR/traits/tree.nwk" \
+  >  --columns region \
+  >  --cross-validation 1 \
+  >  --output-node-data "traits-cv-bad.json" > /dev/null
+  ERROR: --cross-validation must be 2 or more folds, but 1 was requested.
+  [2]
