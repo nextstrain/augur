@@ -14,12 +14,6 @@ from augur.io.strains import read_strains
 from augur.io.sequences import is_vcf as filename_is_vcf
 from . import constants
 
-try:
-    # pandas ≥1.5.0 only
-    PandasUndefinedVariableError = pd.errors.UndefinedVariableError  # type: ignore[attr-defined]
-except AttributeError:
-    PandasUndefinedVariableError = pd.core.computation.ops.UndefinedVariableError  # type: ignore[attr-defined, misc]
-
 
 # The strains to keep as a result of applying a filter function.
 FilterFunctionReturn = Set[str]
@@ -243,7 +237,7 @@ def filter_by_query(metadata: pd.DataFrame, query: str, column_types: Optional[D
     try:
         return set(metadata_copy.query(query).index.values)
     except Exception as e:
-        if isinstance(e, PandasUndefinedVariableError):
+        if isinstance(e, pd.errors.UndefinedVariableError):
             raise AugurError(f"Query contains a column that does not exist in metadata: {e}") from e
         raise AugurError(f"Internal Pandas error when applying query:\n\t{e}\nEnsure the syntax is valid per <https://pandas.pydata.org/pandas-docs/version/2.3/user_guide/indexing.html#indexing-query>.") from e
 

@@ -21,7 +21,7 @@ the same result as listing all genes explicitly.
   Reconstructing all 3 CDSs with translations: A, B, C
 
   $ python3 "$TESTDIR/../../../../scripts/diff_jsons.py" \
-  >   --exclude-regex-paths "\['seqid'\]" -- \
+  >   --exclude-regex-paths "\['seqid'\]" "root\['generated_by'\]" -- \
   >   "$DATA/nt_muts.json" \
   >   ancestral_mutations.json
   {}

@@ -3,7 +3,7 @@ import setuptools
 import sys
 
 py_min_version = (3, 13)  # minimal supported python version
-since_augur_version = (34, 0)  # py_min_version is required since this augur version
+since_augur_version = (35, 0)  # py_min_version is required since this augur version
 
 if sys.version_info < py_min_version:
     error = """
@@ -56,7 +56,6 @@ setuptools.setup(
         "biopython >=1.80, ==1.*",
         "cvxopt >=1.1.9, ==1.*",
         "docutils",
-        "importlib_resources >=5.3.0; python_version < '3.11'",
         "isodate >=0.6,<0.8",
         # Sync this with 'types-jsonschema' dev dependency
         "jsonschema >=4.18.0, ==4.*",
@@ -117,7 +116,6 @@ setuptools.setup(
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
-        "Programming Language :: Python :: 3.15",
     ],
     # Install an "augur" program which calls augur.__main__.main()
     #   https://setuptools.readthedocs.io/en/latest/setuptools.html#automatic-script-creation

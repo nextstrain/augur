@@ -2,24 +2,16 @@ from argparse import ArgumentTypeError
 import enum
 
 
-class ArgparseEnum(enum.Enum):
+class ArgparseEnum(enum.StrEnum):
     """
     Intended to be used as a parent class for any enum representation of
     string values to be used with argparse options.
 
-    Can be replaced by :py:class:`enum.StrEnum` once Augur's minimum supported
-    Python version is 3.11.
+    :py:class:`enum.StrEnum` stringifies members to their ``.value``, letting us
+    use the enum's constructor and members with argparse's ``type`` and
+    ``choices`` parameters, respectively, without exposing the enum class name
+    to users.
     """
-    def __str__(self) -> str:
-        """
-        Stringify to the enum member's :py:attr:`.value` instead of the default.
-
-        This let us use the enum's constructor and members with argparse's
-        ``type`` and ``choices`` parameters, respectively, without exposing the
-        enum class name to users.
-        """
-        return self.value
-
     @classmethod
     def argtype(cls, input_string):
         """
