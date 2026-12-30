@@ -904,7 +904,9 @@ class TreeModel(TiterModel):
             node.dTiter=0 # reset branch properties -- only neede for tree model
             node.cTiter=0
         for titer_split, branches in self.titer_split_to_branch.items():
-            likely_branch = branches[np.argmax([b.branch_length for b in branches])]
+            # Newick leaves the length of a branch optional and the root's is commonly
+            # left out, so count a missing length as zero instead of comparing None
+            likely_branch = branches[np.argmax([b.branch_length or 0 for b in branches])]
             likely_branch.dTiter = self.model_params[titer_split]
             likely_branch.constraints = self.design_matrix[:,titer_split].sum()
 
