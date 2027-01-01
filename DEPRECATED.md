@@ -4,6 +4,13 @@ These features are deprecated, which means they are no longer maintained and
 will go away in a future major version of Augur. They are currently still
 available for backwards compatibility, but should not be used in new code.
 
+## `augur ancestral --genes <FILE>`, `augur translate --genes <FILE>`
+
+*Deprecated in version X.X.X (January 2027). Planned for removal July 2027 or after.*
+
+Use `--genes-file` instead. `--genes` is intended for directly specifying gene
+names.
+
 ## `augur filter` option `--non-nucleotide`, `augur subsample` keyword `non_nucleotide`
 
 *Deprecated in version 33.1.0 (April 2026). Planned for removal October 2026 or after.*

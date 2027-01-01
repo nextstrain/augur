@@ -8,7 +8,7 @@ Infer ancestral nucleotide and amino acid sequences, using a genes file.
   >  --tree $TESTDIR/../data/tree.nwk \
   >  --alignment $TESTDIR/../data/aligned.fasta \
   >  --annotation $TESTDIR/../data/zika_outgroup.gb \
-  >  --genes $TESTDIR/../data/genes.txt \
+  >  --genes-file $TESTDIR/../data/genes.txt \
   >  --translations $TESTDIR/../data/aa_sequences_%GENE.fasta \
   >  --seed 314159 \
   >  --output-node-data ancestral_mutations.json \

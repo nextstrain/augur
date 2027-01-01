@@ -19,12 +19,12 @@ from .io.file import open_file
 from .io.nextclade_dataset import add_nextclade_dataset_argument, apply_nextclade_dataset
 from .io.sequences import load_features, write_VCF_translation, is_vcf as is_filename_vcf
 from .io.print import print_err
-from .utils import parse_genes_argument, read_node_data, \
+from .utils import parse_genes_arguments, read_node_data, \
     write_augur_json, get_json_name, genome_features_to_auspice_annotation
 from treetime.vcf_utils import read_vcf
 from augur.errors import AugurError
 from textwrap import dedent
-from .argparse_ import add_validation_arguments, ExtendOverwriteDefault
+from .argparse_ import add_validation_arguments, ExtendOverwriteDefault, InputFile
 from .util_support.node_data_file import NodeDataObject
 
 class MissingNodeError(Exception):
@@ -348,16 +348,20 @@ def sequences_json(node_data_json, tree, validation_mode):
 
 def register_parser(parent_subparsers):
     parser = parent_subparsers.add_parser("translate", help=__doc__)
-    parser.add_argument('--tree', required=True, help="prebuilt Newick -- no tree will be built if provided")
-    parser.add_argument('--ancestral-sequences', required=True, type=str, help='JSON (fasta input) or VCF (VCF input) containing ancestral and tip sequences')
+    parser.add_argument('--config', is_config_file_arg=True, help="config file path")
+    parser.add_argument('--tree', type=InputFile, required=True, help="prebuilt Newick -- no tree will be built if provided")
+    parser.add_argument('--ancestral-sequences', type=InputFile, required=True, help='JSON (fasta input) or VCF (VCF input) containing ancestral and tip sequences')
     reference_group = parser.add_mutually_exclusive_group(required=True)
-    reference_group.add_argument('--reference-sequence',
+    reference_group.add_argument('--reference-sequence', type=InputFile,
                         help='GenBank or GFF file containing the annotation')
     add_nextclade_dataset_argument(reference_group)
     parser.add_argument('--use-nextclade-gff-style', action="store_true",
                         help="Read the GFF --reference-sequence the way Nextclade does: use CDS features (joining multi-row CDSs), fall back to"
                              " genes without CDSs, and name features via Nextclade's attribute priority (e.g. 'Name' for CDSs).")
-    parser.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault, help="genes to translate (list or file containing list)")
+    genes_group = parser.add_mutually_exclusive_group()
+    genes_group.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault,
+                        help="genes to translate. Passing a file is deprecated; use --genes-file instead.")
+    genes_group.add_argument('--genes-file', type=InputFile, metavar="FILE", help="file containing genes to translate, one per line")
     parser.add_argument('--output-node-data', type=str, help='name of JSON file to save aa-mutations to')
     parser.add_argument('--alignment-output', type=str, help="write out translated gene alignments. "
                                    "If a VCF-input, a .vcf or .vcf.gz will be output here (depending on file ending). If fasta-input, specify the file name "
@@ -366,9 +370,9 @@ def register_parser(parent_subparsers):
 
     vcf_only = parser.add_argument_group(
         title="VCF specific",
-        description="These arguments are only applicable if the input (--ancestral-sequences) is in VCF format."
+        description="These arguments are only applicable if the input ('--ancestral-sequences'/'ancestral_sequences') is in VCF format."
     )
-    vcf_only.add_argument('--vcf-reference', type=str, help='fasta file of the sequence the VCF was mapped to')
+    vcf_only.add_argument('--vcf-reference', type=InputFile, help='fasta file of the sequence the VCF was mapped to')
     vcf_only.add_argument('--vcf-reference-output', type=str, help="fasta file where reference sequence translations for VCF input will be written")
 
     return parser
@@ -408,7 +412,7 @@ def run(args):
     apply_nextclade_dataset(args, reference="vcf_reference" if is_vcf else None, annotation="reference_sequence")
     check_arg_combinations(args, is_vcf)
 
-    genes = parse_genes_argument(args.genes)
+    genes = parse_genes_arguments(args.genes, args.genes_file)
 
     ## load features; only requested features if genes given
     features = load_features(args.reference_sequence, genes, nextclade_gff=args.use_nextclade_gff_style)

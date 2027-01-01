@@ -4,7 +4,7 @@ Setup
   $ export ANC_DATA="$TESTDIR/../../ancestral/data/simple-genome"
   $ export DATA="$TESTDIR/../data/simple-genome"
 
-Similar tests to those in `general.t` but here testing the --genes argument.
+Similar tests to those in `general.t` but here testing the --genes and --genes-file arguments.
 Note that the output is a little misleading, as it's counting the 'source' GFF ID
 as a feature ('nuc' in this case)
 
@@ -33,7 +33,7 @@ Using a text file rather than command line arguments
   >  --tree "$ANC_DATA/tree.nwk" \
   >  --ancestral-sequences "$ANC_DATA/nt_muts.ref-seq.json" \
   >  --reference-sequence "$DATA/reference.gff" \
-  >  --genes "genes.txt" \
+  >  --genes-file "genes.txt" \
   >  --output-node-data "aa_muts.genes-txt.json"
   Read in 2 features from reference sequence file
   Validating schema of '.*nt_muts.ref-seq.json'... (re)
@@ -45,5 +45,21 @@ Using a text file rather than command line arguments
   $ python3 "$SCRIPTS/diff_jsons.py" \
   >   "aa_muts.genes-args.json" \
   >   "aa_muts.genes-txt.json" \
+  > --exclude-paths "root['meta']['updated']"
+  {}
+
+Passing a file to --genes is deprecated but still works.
+
+  $ ${AUGUR} translate \
+  >  --tree "$ANC_DATA/tree.nwk" \
+  >  --ancestral-sequences "$ANC_DATA/nt_muts.ref-seq.json" \
+  >  --reference-sequence "$DATA/reference.gff" \
+  >  --genes "genes.txt" \
+  >  --output-node-data "aa_muts.genes-deprecated.json" 2>&1 | grep "WARNING"
+  WARNING: Passing a file to --genes is deprecated. Use --genes-file instead.
+
+  $ python3 "$SCRIPTS/diff_jsons.py" \
+  >   "aa_muts.genes-txt.json" \
+  >   "aa_muts.genes-deprecated.json" \
   > --exclude-paths "root['meta']['updated']"
   {}

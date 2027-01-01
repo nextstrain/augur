@@ -551,24 +551,23 @@ def read_entries(*files, comment_char="#"):
     return entries
 
 
-def parse_genes_argument(input) -> None|list[str]:
-    if input is None:
-        return None
+def parse_genes_arguments(genes, genes_file) -> None|list[str]:
+    if genes_file is not None:
+        return _get_genes_from_file(genes_file)
 
-    # If input is a file, read in the genes to translate
-    if len(input) == 1 and os.path.isfile(input[0]):
-        return _get_genes_from_file(input[0])
+    # DEPRECATED: --genes <file>
+    if genes and len(genes) == 1 and os.path.isfile(genes[0]):
+        print_err("WARNING: Passing a file to --genes is deprecated. Use --genes-file instead.")
+        return _get_genes_from_file(genes[0])
 
-    # Otherwise, the input itself is assumed to be a list of genes
-    return input
+    return genes
 
 
 def _get_genes_from_file(fname) -> list[str]:
     if os.path.isfile(fname):
         genes = read_entries(fname)
     else:
-        print("File with genes not found. Looking for", fname)
-        genes = []
+        raise AugurError(f"The provided genes file {fname!r} doesn't exist")
 
     unique_genes = np.unique(np.array(genes))
     if len(unique_genes) != len(genes):
