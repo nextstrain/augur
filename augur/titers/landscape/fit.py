@@ -3,7 +3,7 @@
 from augur.argparse_ import ExtendOverwriteDefault
 from augur.errors import AugurError
 from augur.reconstruct_sequences import load_alignments
-from augur.validate import validate_json, ValidateError, load_json_schema
+from augur.validate import validate_json, ValidateError, load_augur_json_schema
 from collections import Counter
 import json
 import networkx as nx
@@ -675,7 +675,7 @@ def run(args):
                 oh,
             )
 
-        schema_validator = load_json_schema("schema-titers-landscape-fit.json")
+        schema_validator = load_augur_json_schema("schema-titers-landscape-fit.json")
         try:
             validate_json(model_params, schema_validator, args.output_model)
         except ValidateError as e:

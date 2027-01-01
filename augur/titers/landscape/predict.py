@@ -3,7 +3,7 @@
 from augur.argparse_ import ExtendOverwriteDefault
 from augur.errors import AugurError
 from augur.reconstruct_sequences import load_alignments
-from augur.validate import validate_json, ValidateError, load_json_schema
+from augur.validate import validate_json, ValidateError, load_augur_json_schema
 import csv
 import json
 import numpy as np
@@ -44,7 +44,7 @@ def run(args):
     with open(args.model, "r", encoding="utf-8") as fh:
         model = json.load(fh)
 
-    schema_validator = load_json_schema("schema-titers-landscape-fit.json")
+    schema_validator = load_augur_json_schema("schema-titers-landscape-fit.json")
     try:
         validate_json(model, schema_validator, args.model)
     except ValidateError as e:
