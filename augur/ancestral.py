@@ -34,7 +34,7 @@ from Bio.Align import MultipleSeqAlignment
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 from .translate import safe_translate
-from .utils import parse_genes_argument, read_tree, InvalidTreeError, write_augur_json, get_json_name, \
+from .utils import parse_genes_arguments, read_tree, InvalidTreeError, write_augur_json, get_json_name, \
     genome_features_to_auspice_annotation
 from .io.file import open_file
 from .io.print import print_err
@@ -380,9 +380,12 @@ def register_parser(parent_subparsers):
         "amino acid options",
         "Options to configure reconstruction of ancestral amino acid sequences."
     )
-    amino_acid_options_group.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault,
-        help="gene(s) to translate (list or file containing list). If omitted, all CDSs in the --annotation are used, skipping"
-             " those without a --translations file.")
+    genes_group = amino_acid_options_group.add_mutually_exclusive_group()
+    genes_group.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault,
+        help="gene(s) to translate. If neither this nor --genes-file is provided, all CDSs in the --annotation are used, skipping"
+             " those without a --translations file. Passing a file is deprecated; use --genes-file instead.")
+    genes_group.add_argument('--genes-file', type=InputFile, metavar="FILE",
+        help="file containing gene(s) to translate, one per line")
     amino_acid_options_group.add_argument('--annotation', type=InputFile,
                         help='GenBank or GFF file containing the annotation. Optional if reconstructing a single gene without nuc data.')
     add_nextclade_dataset_argument(amino_acid_options_group)
@@ -442,7 +445,7 @@ def validate_arguments(args: argparse.Namespace, genes: None|list[str]) -> Mode:
 
     # translations are run in one of two modes: multiple genes or a single gene
     # For single-genes, the annotation is optional if you are only reconstructing a single AA alignment (no nuc reconstruction)
-    if any((args.annotation, args.genes, args.translations, args.aa_root_sequence)):
+    if any((args.annotation, args.genes, args.genes_file, args.translations, args.aa_root_sequence)):
         # The presence of ANY of these arguments means we are translating AA sequences in some form.
         if genes is None:
             # All CDSs in the annotation will be reconstructed
@@ -775,9 +778,9 @@ def reconstruct_translations(
 def run(args: argparse.Namespace):
     apply_nextclade_dataset(args,
         reference="vcf_reference" if is_filename_vcf(args.alignment) else None,
-        annotation="annotation" if (args.genes or args.translations) else None)
+        annotation="annotation" if (args.genes or args.genes_file or args.translations) else None)
 
-    genes = parse_genes_argument(args.genes)
+    genes = parse_genes_arguments(args.genes, args.genes_file)
 
     mode = validate_arguments(args, genes)
 

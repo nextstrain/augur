@@ -19,7 +19,7 @@ from .io.file import open_file
 from .io.nextclade_dataset import add_nextclade_dataset_argument, apply_nextclade_dataset
 from .io.sequences import load_features, write_VCF_translation, is_vcf as is_filename_vcf
 from .io.print import print_err
-from .utils import parse_genes_argument, read_node_data, \
+from .utils import parse_genes_arguments, read_node_data, \
     write_augur_json, get_json_name, genome_features_to_auspice_annotation
 from treetime.vcf_utils import read_vcf
 from augur.errors import AugurError
@@ -358,7 +358,10 @@ def register_parser(parent_subparsers):
     parser.add_argument('--use-nextclade-gff-style', action="store_true",
                         help="Read the GFF --reference-sequence the way Nextclade does: use CDS features (joining multi-row CDSs), fall back to"
                              " genes without CDSs, and name features via Nextclade's attribute priority (e.g. 'Name' for CDSs).")
-    parser.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault, help="genes to translate (list or file containing list)")
+    genes_group = parser.add_mutually_exclusive_group()
+    genes_group.add_argument('--genes', nargs='+', action=ExtendOverwriteDefault,
+                        help="genes to translate. Passing a file is deprecated; use --genes-file instead.")
+    genes_group.add_argument('--genes-file', type=InputFile, metavar="FILE", help="file containing genes to translate, one per line")
     parser.add_argument('--output-node-data', type=str, help='name of JSON file to save aa-mutations to')
     parser.add_argument('--alignment-output', type=str, help="write out translated gene alignments. "
                                    "If a VCF-input, a .vcf or .vcf.gz will be output here (depending on file ending). If fasta-input, specify the file name "
@@ -409,7 +412,7 @@ def run(args):
     apply_nextclade_dataset(args, reference="vcf_reference" if is_vcf else None, annotation="reference_sequence")
     check_arg_combinations(args, is_vcf)
 
-    genes = parse_genes_argument(args.genes)
+    genes = parse_genes_arguments(args.genes, args.genes_file)
 
     ## load features; only requested features if genes given
     features = load_features(args.reference_sequence, genes, nextclade_gff=args.use_nextclade_gff_style)

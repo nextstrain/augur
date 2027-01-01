@@ -5,6 +5,7 @@
 ### Features
 
 * align, ancestral, frequencies, mask, refine, traits, translate, tree: Added a new option `--config` to support configuration of other options in a YAML file. Please see individual commands' [usage docs](https://docs.nextstrain.org/projects/augur/en/stable/usage/cli/cli.html) for details. [#2040][], [#2041][] @victorlin
+* ancestral, translate: Added a new option `--genes-file` for reading genes from a file. Previously this was supported through `--genes`, where file values are now deprecated. [#2041][] @victorlin
 
 ### Bug fixes
 

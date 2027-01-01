@@ -58,7 +58,7 @@
             "default": false
         },
         "genes": {
-            "description": "gene(s) to translate (list or file containing list). If omitted, all CDSs in the --annotation are used, skipping those without a --translations file.",
+            "description": "gene(s) to translate. If neither this nor --genes-file is provided, all CDSs in the --annotation are used, skipping those without a --translations file. Passing a file is deprecated; use --genes-file instead.",
             "oneOf": [
                 {
                     "type": "string"
@@ -70,6 +70,11 @@
                     }
                 }
             ]
+        },
+        "genes_file": {
+            "description": "file containing gene(s) to translate, one per line",
+            "type": "string",
+            "format": "filepath"
         },
         "annotation": {
             "description": "GenBank or GFF file containing the annotation. Optional if reconstructing a single gene without nuc data.",
@@ -131,6 +136,14 @@
         }
     },
     "allOf": [
+        {
+            "not": {
+                "required": [
+                    "genes",
+                    "genes_file"
+                ]
+            }
+        },
         {
             "not": {
                 "required": [

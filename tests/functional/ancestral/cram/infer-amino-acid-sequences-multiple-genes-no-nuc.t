@@ -43,7 +43,7 @@ Catches this bug <https://github.com/nextstrain/augur/pull/1958#discussion_r3034
   $ ${AUGUR} ancestral \
   >  --tree $TESTDIR/../data/tree.nwk \
   >  --annotation $TESTDIR/../data/zika_outgroup.gb \
-  >  --genes $TESTDIR/../data/genes.txt \
+  >  --genes-file $TESTDIR/../data/genes.txt \
   >  --translations $TESTDIR/../data/aa_sequences_ENV.fasta \
   >  --seed 314159 \
   >  --output-node-data "ancestral_mutations_error.json" \
